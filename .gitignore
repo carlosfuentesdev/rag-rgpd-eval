@@ -1,0 +1,14 @@
+.env
+.env.*
+!.env.example
+.claude/settings.local.json
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+# Textos descargados de EUR-Lex y el BOE (los regenera scripts/descargar.py)
+data/raw/
+*.log
