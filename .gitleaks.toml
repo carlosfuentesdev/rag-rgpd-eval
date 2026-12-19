@@ -1,0 +1,14 @@
+# Reglas por defecto de gitleaks + lista blanca mínima.
+title = "rag-rgpd-eval"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Marcadores de posición públicos, no secretos"
+regexes = [
+  # Contraseña del Postgres efímero de CI (contenedor de servicio del runner).
+  '''ci_solo_runner''',
+  # Clave ficticia de los tests unitarios de configuración.
+  '''test-dummy-not-a-real-key''',
+]
