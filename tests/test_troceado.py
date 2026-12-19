@@ -1,3 +1,5 @@
+import re
+
 import pytest
 
 from rag_rgpd.ingesta import corpus
@@ -77,9 +79,11 @@ def test_corpus_real_sin_perder_texto(unidades, estrategia):
     maximo = int(estrategia.split("-")[1])
     assert all(len(t.contenido) <= maximo for t in trozos)
     if not estrategia.startswith("ventana"):
-        # Sin solape: concatenar los trozos devuelve la unidad exacta.
+        # Sin solape: concatenar los trozos devuelve la unidad. Solo cambian los
+        # espacios donde se partió una línea de más de N caracteres.
         por_unidad: dict[str, list[str]] = {}
         for t in trozos:
             por_unidad.setdefault(t.unidad_id, []).append(t.contenido)
         for u in unidades:
-            assert "\n".join(por_unidad[u.id]) == u.texto, (estrategia, u.id)
+            unido = re.sub(r"\s+", " ", "\n".join(por_unidad[u.id]))
+            assert unido == re.sub(r"\s+", " ", u.texto), (estrategia, u.id)

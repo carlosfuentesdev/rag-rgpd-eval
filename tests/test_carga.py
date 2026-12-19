@@ -30,7 +30,7 @@ def test_carga_completa_e_integra(conn):
     ).fetchone()
     assert vig == "2025-12-28" and len(notas) == 1
     docs = dict(conn.execute("SELECT id, version_fuente FROM documentos").fetchall())
-    assert docs["RGPD"] == "DO L 119/1 de 4.5.2016"
+    assert docs["RGPD"].startswith("DO L 119/1 de 4.5.2016, con las correcciones de errores")
 
 
 def test_recarga_conserva_embeddings(conn):

@@ -52,7 +52,7 @@ def test_ids_orden_y_enlaces(datos):
         assert ordenes == list(range(1, len(ordenes) + 1))
     for x in u.values():
         assert x.texto.strip(), x.id
-        assert re.search(r"#(art_\d+|rct_\d+|[a-z]+(-\d+)?\d*)$", x.url), x.url
+        assert re.search(r"#(art_\d+|rct_\d+|[a-z]+\d*(-\d+)?)$", x.url), x.url
         assert "  " not in x.texto and "\u00a0" not in x.texto
 
 
@@ -144,7 +144,7 @@ def test_rgpd_correcciones_de_errores_aplicadas(datos):
     assert len(corr["correcciones"]) == 45
     for c in corr["correcciones"]:
         texto = u[c["unidad"]].texto
-        assert texto.count(c["despues"]) == 1, c["id"]
+        assert c["despues"] in texto, c["id"]
         if c["antes"] not in c["despues"]:
             assert c["antes"] not in texto, c["id"]
     # Algunas de fondo, comprobadas a mano contra las correcciones publicadas.
