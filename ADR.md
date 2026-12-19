@@ -147,3 +147,162 @@ misma versión mayor.
   sistema; la demo lo sufrirá y el README lo dirá.
 - Lo que crea Carlos: el proyecto Neon y la variable `DATABASE_URL`. Las
   migraciones las aplica `python -m rag_rgpd.db`.
+
+---
+
+## ADR-003: Fuentes de los textos, correcciones de errores y qué se versiona en el repo
+
+**Fecha:** 2026-12-19
+**Estado:** Aceptada
+
+### Contexto
+
+El asistente tiene que citar texto legal exacto. Hay que decidir de dónde se
+descarga cada norma, qué versión se usa y si el texto va en el repo o solo un
+script de descarga.
+
+**Condiciones de reutilización** (comprobadas el 2026-12-19, citadas en el
+README):
+
+- **EUR-Lex**: su aviso legal permite reutilizar los documentos legales
+  publicados, con fines comerciales o no, según la Decisión 2011/833/UE. Solo
+  es auténtica la versión del Diario Oficial. Los textos consolidados se
+  publican bajo CC BY 4.0.
+- **BOE**: su aviso legal permite copiar, distribuir y modificar si se cita
+  la fuente («Fuente de los datos: Agencia Estatal Boletín Oficial del
+  Estado», con enlace), se indica la fecha de la última actualización, no se
+  desnaturaliza el sentido y no se sugiere carácter oficial ni respaldo. El
+  texto consolidado es informativo y no tiene valor jurídico.
+
+Las dos permiten redistribuir con atribución.
+
+**Lo que se encontró al descargar:**
+
+1. La web de EUR-Lex responde a clientes automáticos con un `202` vacío (un
+   reto anti-bots). El mismo documento se sirve sin reto desde el
+   repositorio **Cellar** de la Oficina de Publicaciones
+   (`publications.europa.eu/resource/celex/32016R0679`, con
+   `Accept-Language: spa`): es el XHTML de la publicación en el DO L 119 de
+   4.5.2016.
+2. **La versión española del RGPD tiene dos correcciones de errores** que
+   cambian texto con efecto real: DO L 127 de 23.5.2018 (20 puntos) y DO L 74
+   de 4.3.2021 (19 puntos). Por ejemplo, el art. 3.2 decía «interesados que
+   residan en la Unión» y debe decir «que se encuentren en la Unión», el
+   art. 12.3 añade «sin dilación indebida» y el art. 58.2 cambia «sancionar…
+   con una advertencia» por «dirigir… una advertencia». El texto del DO
+   original no las incluye.
+3. EUR-Lex publica una **versión consolidada** (`02016R0679-20160504`) que
+   incorpora las dos correcciones, pero **no trae los considerandos** y es
+   solo un instrumento de documentación.
+4. La **API de datos abiertos del BOE** devuelve el texto consolidado de la
+   LOPDGDD en XML estructurado (con `Accept: application/xml`; sin esa
+   cabecera responde `400`), con todas las redacciones de cada precepto y su
+   fecha de vigencia. La última modificación publicada es del 27/12/2025
+   (art. 23, por la Ley 10/2025).
+
+### Decisión
+
+1. **RGPD**: se parte del XHTML del DO L 119 (Cellar) y se le aplican las
+   **dos correcciones de errores**, transcritas a mano en
+   `data/correcciones_rgpd.json` como 45 sustituciones exactas (los 39 puntos,
+   algunos partidos en varias sustituciones). Cada fragmento a sustituir debe
+   aparecer exactamente una vez en su unidad, o el proceso falla.
+2. **Cotejo automático**: tras corregir, los 99 artículos se comparan (sin
+   espacios) con la versión consolidada de la Oficina de Publicaciones. Hoy
+   coinciden todos. La única diferencia documentada es una errata del DO
+   original en el art. 45.6 («6 La Comisión», sin punto) que la consolidada
+   arregla por su cuenta, sin corrección oficial: se mantiene el texto
+   publicado. Los considerandos corregidos (23, 24, 71 y 80) no tienen contra
+   qué cotejarse; se revisaron a mano contra el texto de las correcciones.
+3. **LOPDGDD**: API del BOE; para cada precepto, la redacción más reciente
+   cuya fecha de vigencia no pase de la fecha de corte (la de la descarga).
+   Las notas del BOE («Se modifica el apartado 1 por…») se guardan como
+   metadato, no dentro del texto. Preámbulo y firma no se indexan.
+4. **Integridad**: el paso `procesar` compara, sin espacios, el texto de cada
+   unidad con el de la fuente; si falta o sobra un párrafo, falla. Lo único
+   que se altera es la normalización de espacios y la eliminación de las
+   llamadas a notas al pie del DO («(1)»).
+5. **El repo versiona el corpus procesado** (`data/corpus/unidades.jsonl`,
+   ~750 KB, y `fuentes.json` con URL, sha256 de lo descargado, versión,
+   fecha de corte y atribución), **no los ficheros descargados**
+   (`data/raw/`, ignorado). Las licencias lo permiten con atribución, y así:
+   los tests de CI no dependen de la red de terceros, el conjunto de oro de
+   la fase 4 se escribe contra un texto fijo y revisable, y cualquier cambio
+   de la fuente aparece como un diff.
+6. **Detección de cambios en la fuente**: el workflow semanal `Verificar
+   fuentes` descarga, procesa y compara con el corpus versionado. No bloquea
+   las PR: la disponibilidad de EUR-Lex o el BOE no debe romper el CI normal.
+7. **Detalles técnicos**: las peticiones van espaciadas (3 s); el XML se
+   analiza con `defusedxml` (es contenido descargado); TLS se verifica con el
+   almacén de certificados del sistema (`truststore`), porque el portátil
+   tiene una CA raíz propia de inspección TLS y desactivar la verificación no
+   es una opción.
+
+### Consecuencias
+
+- El texto del RGPD que se cita es el corregido: el que vale jurídicamente,
+  no el del DO original con sus erratas.
+- Si la Oficina de Publicaciones publica otra corrección de errores, hay que
+  añadirla a mano a `correcciones_rgpd.json`. El cotejo con la consolidada
+  lo detecta en los artículos (el workflow semanal falla), pero no en los
+  considerandos.
+- Una reforma de la LOPDGDD entra en el corpus cuando entra en vigor y se
+  vuelve a ejecutar `procesar`; el workflow semanal avisa.
+- Cualquier página o respuesta que muestre texto de la LOPDGDD lleva la
+  atribución del BOE y la fecha de la última modificación; las del RGPD, la
+  de EUR-Lex. Ninguna sugiere carácter oficial.
+
+---
+
+## ADR-004: Troceado por estructura legal y estrategias a comparar
+
+**Fecha:** 2026-12-19
+**Estado:** Aceptada
+
+### Contexto
+
+El conjunto de oro (fase 4) dirá en qué artículo está cada respuesta, y la
+validez de una cita se comprueba contra lo recuperado. Si un trozo mezcla el
+final de un artículo con el principio del siguiente, la cita deja de ser
+inequívoca. Además, el tamaño de trozo es una de las variables a comparar.
+
+Tamaños medidos del corpus: el RGPD tiene 367.950 caracteres (99 artículos y
+173 considerandos) y la LOPDGDD, 190.925 (98 artículos contando el 53 bis y
+46 disposiciones). La unidad más larga es el art. 4 del RGPD (26
+definiciones, ~9.200 caracteres).
+
+### Decisión
+
+1. **La unidad citable es el artículo, el considerando o la disposición.**
+   Ningún trozo cruza dos unidades, en ninguna estrategia.
+2. Las unidades se guardan con sus **apartados**: los `div` numerados del DO
+   en el RGPD; en los artículos sin apartados (como el art. 4), cada punto
+   «N)» de primer nivel; en la LOPDGDD, los párrafos «N.» consecutivos. Las
+   letras «a)» se quedan dentro de su apartado.
+3. Cada trozo empieza con una **cabecera** («RGPD, artículo 6 (Licitud del
+   tratamiento), apartado 1») que entra en el embedding y en el índice de
+   texto. Así un trozo suelto sigue diciendo de dónde es.
+4. **Tres estrategias** de partida, todas cargadas a la vez en `trozos`:
+
+   | Estrategia | Regla | Trozos | Mediana | p95 |
+   | --- | --- | --- | --- | --- |
+   | `apartado-1500` | un trozo por apartado; los de más de 1.500 caracteres se parten por líneas | 1.002 | 498 | 1.495 |
+   | `articulo-4000` | la unidad entera; si pasa de 4.000, se parte por apartados juntando los que quepan | 444 | 998 | 3.647 |
+   | `ventana-1000-200` | ventanas de 1.000 caracteres con 200 de solape, sin mirar la estructura | 824 | 1.013 | 1.106 |
+
+   (Caracteres de cada trozo con su cabecera; el límite se aplica al
+   contenido sin ella.) La ventana fija es la línea base de troceado: si no
+   pierde frente a las estructurales, la estructura no aporta.
+5. La carga es **idempotente y conservadora**: recargar solo borra los trozos
+   cuyo texto cambia (y sus embeddings en cascada), para no recalcular
+   vectores sin necesidad.
+
+### Consecuencias
+
+- Toda recuperación se puede citar por unidad; la validez de la cita se
+  comprueba con un `id` (`RGPD:art:17`), no con heurísticas sobre el texto.
+- Algunos modelos de embeddings truncan la entrada (p. ej. a 512 tokens):
+  los trozos de `articulo-4000` pueden pasar de ese límite. Se decide al
+  elegir el modelo (fase 3) y, si trunca, se registra en el informe.
+- Las estrategias no son definitivas: la fase 4 medirá cuál recupera mejor, y
+  se pueden añadir otras sin tocar el esquema.

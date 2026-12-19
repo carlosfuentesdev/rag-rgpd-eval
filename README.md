@@ -4,7 +4,7 @@
 > respuestas pueden ser incompletas o erróneas; para cualquier uso jurídico,
 > consulta los textos oficiales y a un profesional.
 
-**Estado:** fase 1 de 5 (andamiaje). Todavía no hay ingesta, respuestas ni
+**Estado:** fase 2 de 5 (ingesta y troceado). Todavía no hay respuestas ni
 resultados; esta página se irá completando con los números que salgan.
 
 ## Problema
@@ -67,8 +67,51 @@ Fuente de los datos de la LOPDGDD: Agencia Estatal Boletín Oficial del
 Estado (<https://www.boe.es>). Este proyecto no tiene carácter oficial ni
 está respaldado por el BOE ni por la Oficina de Publicaciones de la UE.
 
-Cómo se distribuyen los textos en este repo (script de descarga o copia
-procesada) se decide en la fase 2, en su propio ADR.
+### Qué texto exacto se usa
+
+- **RGPD**: la publicación del DO L 119 de 4.5.2016, descargada del
+  repositorio Cellar de la Oficina de Publicaciones, **con las dos
+  correcciones de errores de la versión española aplicadas** (DO L 127 de
+  23.5.2018 y DO L 74 de 4.3.2021; 45 sustituciones en
+  [data/correcciones_rgpd.json](data/correcciones_rgpd.json)). Los 99
+  artículos corregidos se cotejan automáticamente con la versión consolidada
+  de la Oficina de Publicaciones y coinciden (la consolidada solo se usa para
+  cotejar; no se redistribuye). Los considerandos corregidos (23, 24, 71 y
+  80) se revisaron a mano.
+- **LOPDGDD**: texto consolidado de la API de datos abiertos del BOE, con la
+  redacción vigente de cada precepto a la fecha de la descarga (2026-12-19);
+  última modificación publicada el 27/12/2025.
+
+El proceso comprueba que no se pierde ni se duplica ningún párrafo respecto a
+la fuente. Lo único que cambia es la normalización de espacios y la
+eliminación de las llamadas a notas al pie. Detalle y motivos en ADR-003.
+
+### Corpus versionado
+
+El repo incluye el texto procesado en [data/corpus/](data/corpus/)
+(`unidades.jsonl`: 416 unidades, con apartados; `fuentes.json`: URL, sha256
+de lo descargado, versión y atribución), no los ficheros descargados. Para
+regenerarlo:
+
+```bash
+pip install -e .
+python -m rag_rgpd.ingesta descargar   # 3 peticiones espaciadas
+python -m rag_rgpd.ingesta procesar    # analiza, corrige, coteja y escribe data/corpus
+python -m rag_rgpd.ingesta cargar      # migra y carga unidades y trozos en DATABASE_URL
+```
+
+Un workflow semanal (`Verificar fuentes`) repite la descarga y avisa si el
+texto de las fuentes ha cambiado.
+
+| | Unidades | Caracteres |
+| --- | --- | --- |
+| RGPD | 99 artículos y 173 considerandos | 367.950 |
+| LOPDGDD | 98 artículos (con el 53 bis) y 46 disposiciones | 190.925 |
+
+Troceado (ADR-004): ningún trozo cruza dos unidades, así que todo lo
+recuperado se cita por artículo. Hay tres estrategias para comparar en la
+fase 4: por apartado (1.002 trozos), por artículo (444) y por ventana fija
+de 1.000 caracteres (824).
 
 ## Cómo se valida
 
@@ -96,6 +139,10 @@ python -m rag_rgpd.db
 
 ## Límites
 
-Se irán documentando con los resultados. De partida: solo dos normas, en
-español, sin jurisprudencia ni guías de la AEPD; el texto de la LOPDGDD es
-el consolidado informativo del BOE.
+Se irán documentando con los resultados. De partida:
+
+- Solo dos normas, en español, sin jurisprudencia ni guías de la AEPD.
+- El texto de la LOPDGDD es el consolidado informativo del BOE.
+- Los considerandos corregidos del RGPD no tienen versión consolidada contra
+  la que cotejarse; se revisaron a mano.
+- El preámbulo de la LOPDGDD no se indexa (no es parte dispositiva).
