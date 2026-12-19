@@ -42,11 +42,13 @@ def test_busqueda_por_coseno_y_texto(conn):
         "INSERT INTO embeddings VALUES (%s, 'prueba', 3, %s), (%s, 'prueba', 3, %s)",
         (a, np.array([1.0, 0.0, 0.0]), b, np.array([0.0, 1.0, 0.0])),
     )
-    cercano = conn.execute(
-        "SELECT trozo_id FROM embeddings WHERE modelo = 'prueba' "
-        "ORDER BY embedding <=> %s LIMIT 1",
-        (np.array([0.9, 0.1, 0.0]),),
-    ).fetchone()[0]
+    sql = """
+        SELECT trozo_id FROM embeddings
+        WHERE modelo = 'prueba'
+        ORDER BY embedding <=> %s
+        LIMIT 1
+    """
+    cercano = conn.execute(sql, (np.array([0.9, 0.1, 0.0]),)).fetchone()[0]
     assert cercano == a
 
     # Columna tsv generada con el diccionario español: 'dato personal' casa con
