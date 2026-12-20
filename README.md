@@ -5,10 +5,10 @@
 > consulta los textos oficiales y a un profesional.
 
 **Estado:** fase 5 de 5 (demo web). La evaluación está a medias: hay
-resultados de la línea base sin RAG y del RAG léxico; faltan los de la
-recuperación vectorial e híbrida, que esperan a que termine la indexación
-(cuota diaria de embeddings, ADR-005). Las cifras del juez son provisionales
-hasta medir su sesgo contra una calificación manual.
+resultados de la línea base sin RAG y del RAG léxico. La recuperación
+vectorial e híbrida se evalúa en cuanto termina la indexación, limitada por
+la cuota diaria de embeddings (ADR-005, ADR-009). El sesgo del juez está
+medido contra una calificación de referencia.
 
 ## Problema
 
