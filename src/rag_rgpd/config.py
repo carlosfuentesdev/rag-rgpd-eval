@@ -7,7 +7,9 @@ Las claves nunca se imprimen: los campos secretos van con ``repr=False`` y
 from __future__ import annotations
 
 import os
+import re
 from dataclasses import dataclass, field
+from pathlib import Path
 
 SECRETOS = ("DATABASE_URL", "NVIDIA_NIM_API_KEY", "GOOGLE_AI_STUDIO_API_KEY")
 
@@ -40,3 +42,26 @@ class Config:
             "GOOGLE_AI_STUDIO_API_KEY": self.google_ai_studio_api_key,
         }
         return {k: ("definida" if v else "vacía") for k, v in valores.items()}
+
+
+def cargar_env(ruta: str | Path = ".env") -> list[str]:
+    """Carga en ``os.environ`` las variables de un fichero .env que aún no estén.
+
+    Solo para la línea de comandos en local; en el hosting las variables las
+    pone la plataforma. No imprime nada: devuelve los nombres cargados.
+    """
+    ruta = Path(ruta)
+    if not ruta.is_file():
+        return []
+    cargadas = []
+    for linea in ruta.read_text(encoding="utf-8-sig").splitlines():
+        m = re.match(r"\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*?)\s*$", linea)
+        if not m or linea.lstrip().startswith("#"):
+            continue
+        nombre, valor = m.group(1), m.group(2)
+        if len(valor) >= 2 and valor[0] == valor[-1] and valor[0] in "\"'":
+            valor = valor[1:-1]
+        if valor and nombre not in os.environ:
+            os.environ[nombre] = valor
+            cargadas.append(nombre)
+    return cargadas

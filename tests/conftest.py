@@ -1,4 +1,5 @@
 import os
+from urllib.parse import urlsplit
 
 import pytest
 
@@ -19,6 +20,10 @@ def conn():
         if os.environ.get("REQUIERE_BD") == "1":
             pytest.fail("REQUIERE_BD=1 pero DATABASE_URL está vacía")
         pytest.skip("Sin DATABASE_URL: tests de base de datos solo en CI")
+    host = urlsplit(cfg.database_url).hostname
+    if host not in {"localhost", "127.0.0.1", "::1"}:
+        # Los tests borran el esquema public: nunca contra Neon ni otra base real.
+        pytest.fail(f"Los tests solo corren contra un Postgres local (host: {host})")
     with conectar(cfg) as c:
         c.execute("DROP SCHEMA public CASCADE; CREATE SCHEMA public;")
         c.commit()

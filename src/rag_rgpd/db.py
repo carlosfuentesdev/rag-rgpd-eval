@@ -10,11 +10,23 @@ from pgvector.psycopg import register_vector
 from rag_rgpd.config import Config
 
 
-def conectar(config: Config | None = None) -> psycopg.Connection:
+def conectar(config: Config | None = None, autocommit: bool = True) -> psycopg.Connection:
+    """Conexión a Postgres.
+
+    En autocommit por defecto: las lecturas no dejan una transacción abierta
+    mientras se espera al LLM (Neon corta las sesiones "idle in transaction"),
+    y las escrituras usan ``conn.transaction()`` explícito.
+    """
     config = config or Config.desde_entorno()
     if not config.database_url:
         raise RuntimeError("Falta la variable DATABASE_URL (ver .env.example)")
-    conn = psycopg.connect(config.database_url)
+    return psycopg.connect(config.database_url, autocommit=autocommit)
+
+
+def conectar_con_vector(config: Config | None = None) -> psycopg.Connection:
+    """Conexión en autocommit con el tipo vector ya registrado."""
+    conn = conectar(config)
+    register_vector(conn)
     return conn
 
 
@@ -47,6 +59,9 @@ def migrar(conn: psycopg.Connection) -> list[str]:
 
 
 if __name__ == "__main__":
+    from rag_rgpd.config import cargar_env
+
+    cargar_env()
     with conectar() as c:
         aplicadas = migrar(c)
         print("Migraciones nuevas:", ", ".join(aplicadas) or "ninguna")
