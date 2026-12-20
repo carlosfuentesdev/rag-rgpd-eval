@@ -1,0 +1,48 @@
+name: Memoria en PDF
+
+# Genera docs/memoria/memoria.pdf a partir de docs/memoria/memoria.md con
+# pandoc y XeLaTeX (imagen oficial pandoc/extra), sin instalar nada en el
+# portátil. Se ejecuta al subir cambios de la memoria a una rama (o a mano) y
+# deja el PDF en un commit de esa misma rama, que llega a main por PR. Nunca
+# escribe en main.
+
+on:
+  push:
+    branches-ignore: [main]
+    paths: [docs/memoria/memoria.md]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  pdf:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: No escribir en main
+        if: github.ref_name == 'main'
+        run: |
+          echo "::error::Lánzalo sobre una rama; el PDF llega a main por PR."
+          exit 1
+      - uses: actions/checkout@v7
+      - name: Generar el PDF
+        run: |
+          docker run --rm -v "$PWD:/data" -u "$(id -u):$(id -g)" pandoc/extra:3.14 \
+            docs/memoria/memoria.md -o docs/memoria/memoria.pdf \
+            --pdf-engine=xelatex --toc --number-sections \
+            -V geometry:margin=2.2cm -V fontsize=10pt -V colorlinks=true \
+            -V linkcolor=blue -V urlcolor=blue -V lang=es
+          ls -l docs/memoria/memoria.pdf
+      - uses: actions/upload-artifact@v7
+        with:
+          name: memoria
+          path: docs/memoria/memoria.pdf
+      - name: Guardar el PDF en la rama
+        run: |
+          git config user.name "Carlos Fuentes Navarro"
+          git config user.email "154467729+carlosfuentesdev@users.noreply.github.com"
+          git add docs/memoria/memoria.pdf
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -q -m "Memoria en PDF"
+          git push -q origin "HEAD:${{ github.ref_name }}"
