@@ -1,0 +1,25 @@
+{
+  "fecha_corte": "2026-12-19",
+  "descargado_en": "2026-12-19T19:00:14+00:00",
+  "documentos": {
+    "RGPD": {
+      "titulo": "Reglamento (UE) 2016/679 del Parlamento Europeo y del Consejo, de 27 de abril de 2016 (Reglamento general de protección de datos)",
+      "fuente_url": "https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32016R0679",
+      "descarga_url": "http://publications.europa.eu/resource/cellar/3e485e15-11bd-11e6-ba9a-01aa75ed71a1.0023.03/DOC_1",
+      "version_fuente": "DO L 119/1 de 4.5.2016, con las correcciones de errores del DO L 127 de 23.5.2018 y del DO L 74 de 4.3.2021",
+      "correcciones": 45,
+      "cotejo_url": "http://publications.europa.eu/resource/cellar/5f2552c2-cc45-11e6-ad7c-01aa75ed71a1.0023.03/DOC_2",
+      "cotejo_sha256": "a23521b339f218febb2d6d0c1c5178433b4f3aad13c7cc3a8ad89df881ff3d40",
+      "sha256": "7e6f4309e448e2532be3fd9464f3de7929a0e25b5c4c53239b320669b9bce33b",
+      "atribucion": "© Unión Europea, https://eur-lex.europa.eu. Reutilización autorizada según la Decisión 2011/833/UE. Solo es auténtica la versión publicada en el Diario Oficial."
+    },
+    "LOPDGDD": {
+      "titulo": "Ley Orgánica 3/2018, de 5 de diciembre, de Protección de Datos Personales y garantía de los derechos digitales (texto consolidado)",
+      "fuente_url": "https://www.boe.es/buscar/act.php?id=BOE-A-2018-16673",
+      "descarga_url": "https://www.boe.es/datosabiertos/api/legislacion-consolidada/id/BOE-A-2018-16673/texto",
+      "version_fuente": "Texto consolidado, última modificación publicada el 27/12/2025",
+      "sha256": "18144157087656060bd9210224675d22f3c77c3e180d57ea66436fc195ef54a7",
+      "atribucion": "Fuente de los datos: Agencia Estatal Boletín Oficial del Estado (https://www.boe.es). Texto consolidado de carácter informativo, sin valor jurídico."
+    }
+  }
+}

@@ -1,0 +1,293 @@
+{
+  "descripcion": "Correcciones de errores de la versión española del RGPD, transcritas a mano como sustituciones exactas sobre el texto del DO L 119 de 4.5.2016. Cada 'antes' debe aparecer una sola vez en su unidad. Los artículos corregidos se cotejan automáticamente con la versión consolidada 02016R0679-20160504 (ADR-003).",
+  "diarios": {
+    "C1": {
+      "referencia": "DO L 127 de 23.5.2018, p. 3",
+      "url": "https://eur-lex.europa.eu/legal-content/ES/TXT/?uri=CELEX:32016R0679R(02)"
+    },
+    "C2": {
+      "referencia": "DO L 74 de 4.3.2021, p. 35",
+      "url": "https://eur-lex.europa.eu/legal-content/ES/TXT/?uri=CELEX:32016R0679R(03)"
+    }
+  },
+  "correcciones": [
+    {
+      "id": "C1-1a",
+      "unidad": "RGPD:cons:23",
+      "antes": "interesados que residen en la Unión por un responsable",
+      "despues": "interesados que se encuentran en la Unión por un responsable"
+    },
+    {
+      "id": "C1-1b",
+      "unidad": "RGPD:cons:23",
+      "antes": "bienes o servicios a interesados que residan en la Unión",
+      "despues": "bienes o servicios a interesados que se encuentran en la Unión"
+    },
+    {
+      "id": "C1-2",
+      "unidad": "RGPD:cons:24",
+      "antes": "interesados que residen en la Unión",
+      "despues": "interesados que se encuentran en la Unión"
+    },
+    {
+      "id": "C1-3a",
+      "unidad": "RGPD:cons:71",
+      "antes": "del interesado y se impidan, entre otras cosas,",
+      "despues": "del interesado e impedir, entre otras cosas,"
+    },
+    {
+      "id": "C1-3b",
+      "unidad": "RGPD:cons:71",
+      "antes": "orientación sexual, o que den lugar a medidas que produzcan tal efecto.",
+      "despues": "orientación sexual, o tratamiento que dé lugar a medidas que produzcan tal efecto."
+    },
+    {
+      "id": "C1-4",
+      "unidad": "RGPD:cons:80",
+      "antes": "interesados que residan en la Unión",
+      "despues": "interesados que se encuentran en la Unión"
+    },
+    {
+      "id": "C1-5",
+      "unidad": "RGPD:art:3",
+      "antes": "interesados que residan en la Unión",
+      "despues": "interesados que se encuentren en la Unión"
+    },
+    {
+      "id": "C1-6",
+      "unidad": "RGPD:art:9",
+      "antes": "vida sexual o las orientación sexuales de",
+      "despues": "vida sexual o la orientación sexual de"
+    },
+    {
+      "id": "C1-7",
+      "unidad": "RGPD:art:37",
+      "antes": "categorías especiales de datos personales con arreglo al artículo 9 y de datos relativos a condenas",
+      "despues": "categorías especiales de datos con arreglo al artículo 9 o de datos personales relativos a condenas"
+    },
+    {
+      "id": "C1-8",
+      "unidad": "RGPD:art:41",
+      "antes": "el proyecto que fije los criterios de acreditación",
+      "despues": "el proyecto que fije los requisitos de acreditación"
+    },
+    {
+      "id": "C1-9",
+      "unidad": "RGPD:art:41",
+      "antes": "si las condiciones de la acreditación no se cumplen",
+      "despues": "si los requisitos de acreditación no se cumplen"
+    },
+    {
+      "id": "C1-10a",
+      "unidad": "RGPD:art:42",
+      "antes": "se sigan cumpliendo los requisitos pertinentes",
+      "despues": "se sigan cumpliendo los criterios pertinentes"
+    },
+    {
+      "id": "C1-10b",
+      "unidad": "RGPD:art:42",
+      "antes": "dejado de cumplir los requisitos para la certificación",
+      "despues": "dejado de cumplir los criterios para la certificación"
+    },
+    {
+      "id": "C1-11",
+      "unidad": "RGPD:art:43",
+      "antes": "sobre la base de los criterios aprobados por la autoridad de control que sea competente en virtud del artículo 55 o 56, o por el Comité de conformidad con el artículo 63.",
+      "despues": "sobre la base de los requisitos aprobados por la autoridad de control que sea competente en virtud del artículo 55 o 56 o por el Comité en virtud del artículo 63."
+    },
+    {
+      "id": "C1-12",
+      "unidad": "RGPD:art:43",
+      "antes": "dichos requisitos y criterios al Comité. El Comité archivará en un registro todos los mecanismos de certificación y sellos de protección de datos y los pondrá a disposición pública por cualquier medio apropiado.",
+      "despues": "dichos requisitos y criterios al Comité."
+    },
+    {
+      "id": "C1-13",
+      "unidad": "RGPD:art:57",
+      "antes": "elaborar y publicar los criterios para la acreditación",
+      "despues": "elaborar y publicar los requisitos para la acreditación"
+    },
+    {
+      "id": "C1-14",
+      "unidad": "RGPD:art:64",
+      "antes": "tenga por objeto aprobar los criterios aplicables a la acreditación de un organismo con arreglo al artículo 41, apartado 3, o un organismo de certificación conforme al artículo 43, apartado 3;",
+      "despues": "tenga por objeto aprobar los requisitos para la acreditación de un organismo con arreglo al artículo 41, apartado 3, de un organismo de certificación conforme al artículo 43, apartado 3, o los criterios aplicables a la certificación a que se refiere el artículo 42, apartado 5;"
+    },
+    {
+      "id": "C1-15a",
+      "unidad": "RGPD:art:64",
+      "antes": "6. La autoridad de control competente no adoptará",
+      "despues": "6. La autoridad de control competente a que se refiere el apartado 1 no adoptará"
+    },
+    {
+      "id": "C1-15b",
+      "unidad": "RGPD:art:64",
+      "antes": "7. La autoridad de control contemplada en el artículo 1 tendrá",
+      "despues": "7. La autoridad de control competente a que se refiere el apartado 1 tendrá"
+    },
+    {
+      "id": "C1-15c",
+      "unidad": "RGPD:art:64",
+      "antes": "8. Cuando la autoridad de control interesada informe",
+      "despues": "8. Cuando la autoridad de control competente a que se refiere el apartado 1 informe"
+    },
+    {
+      "id": "C1-16",
+      "unidad": "RGPD:art:65",
+      "antes": "proyecto de decisión de la autoridad principal, o esta haya rechazado",
+      "despues": "proyecto de decisión de la autoridad de control principal y esta no haya seguido la objeción o haya rechazado"
+    },
+    {
+      "id": "C1-17",
+      "unidad": "RGPD:art:69",
+      "antes": "artículo 70, apartado 1, letra b), y apartado 2, el Comité",
+      "despues": "artículo 70, apartados 1 y 2, el Comité"
+    },
+    {
+      "id": "C1-18",
+      "unidad": "RGPD:art:70",
+      "antes": "buenas prácticas a que se refieren las letras e) y f);",
+      "despues": "buenas prácticas;"
+    },
+    {
+      "id": "C1-19",
+      "unidad": "RGPD:art:70",
+      "antes": "realizará la acreditación de los organismos de certificación y su revisión periódica en virtud del artículo 43, y llevará un registro público de los organismos acreditados en virtud del artículo 43, apartado 6, y de los responsables o los encargados del tratamiento acreditados establecidos",
+      "despues": "aprobará los criterios de certificación en virtud del artículo 42, apartado 5, y llevará un registro público de los mecanismos de certificación y sellos y marcas de protección de datos en virtud del artículo 42, apartado 8, y de los responsables o los encargados del tratamiento certificados establecidos"
+    },
+    {
+      "id": "C1-20",
+      "unidad": "RGPD:art:70",
+      "antes": "especificará los requisitos contemplados en el artículo 43, apartado 3, con miras a la acreditación de los organismos de certificación en virtud del artículo 42;",
+      "despues": "aprobará los requisitos contemplados en el artículo 43, apartado 3, con miras a la acreditación de los organismos de certificación a los que se refiere el artículo 43;"
+    },
+    {
+      "id": "C2-1",
+      "unidad": "RGPD:cons:71",
+      "antes": "cualquier forma de tratamiento de los datos personales que evalúe",
+      "despues": "cualquier forma de tratamiento automatizado de los datos personales que evalúe"
+    },
+    {
+      "id": "C2-2",
+      "unidad": "RGPD:art:9",
+      "antes": "el Derecho de la Unión de los Estados miembros",
+      "despues": "el Derecho de la Unión o de los Estados miembros"
+    },
+    {
+      "id": "C2-3",
+      "unidad": "RGPD:art:12",
+      "antes": "con arreglo a los artículos 15 a 22, y, en cualquier caso,",
+      "despues": "con arreglo a los artículos 15 a 22, sin dilación indebida y, en cualquier caso,"
+    },
+    {
+      "id": "C2-4",
+      "unidad": "RGPD:art:13",
+      "antes": "obtener una copia de estas o al hecho de que se hayan prestado.",
+      "despues": "obtener una copia de estas o al lugar en que se hayan puesto a disposición."
+    },
+    {
+      "id": "C2-5",
+      "unidad": "RGPD:art:13",
+      "antes": "posibles consecuencias de que no facilitar tales datos",
+      "despues": "posibles consecuencias de no facilitar tales datos"
+    },
+    {
+      "id": "C2-6",
+      "unidad": "RGPD:art:13",
+      "antes": "decisiones automatizas",
+      "despues": "decisiones automatizadas"
+    },
+    {
+      "id": "C2-7",
+      "unidad": "RGPD:art:14",
+      "antes": "obtener una copia de ellas o al hecho de que se hayan prestado.",
+      "despues": "obtener una copia de estas o al lugar en que se hayan puesto a disposición."
+    },
+    {
+      "id": "C2-8",
+      "unidad": "RGPD:art:14",
+      "antes": "obligación de secreto de naturaleza estatutaria.",
+      "despues": "obligación de secreto de naturaleza legal."
+    },
+    {
+      "id": "C2-9",
+      "unidad": "RGPD:art:15",
+      "antes": "destinatarios en terceros u organizaciones",
+      "despues": "destinatarios en terceros países u organizaciones"
+    },
+    {
+      "id": "C2-10",
+      "unidad": "RGPD:art:18",
+      "antes": "exactitud de los datos personales, durante un plazo que permita",
+      "despues": "exactitud de los datos personales en un plazo que permita"
+    },
+    {
+      "id": "C2-11",
+      "unidad": "RGPD:art:23",
+      "antes": "naturaleza alcance y objetivos",
+      "despues": "naturaleza, alcance y objetivos"
+    },
+    {
+      "id": "C2-12",
+      "unidad": "RGPD:art:28",
+      "antes": "medidas técnicas y organizativas apropiados,",
+      "despues": "medidas técnicas y organizativas apropiadas,"
+    },
+    {
+      "id": "C2-13",
+      "unidad": "RGPD:art:28",
+      "antes": "confidencialidad de naturaleza estatutaria;",
+      "despues": "confidencialidad de naturaleza legal;"
+    },
+    {
+      "id": "C2-14",
+      "unidad": "RGPD:art:28",
+      "antes": "teniendo cuenta la naturaleza",
+      "despues": "teniendo en cuenta la naturaleza"
+    },
+    {
+      "id": "C2-15",
+      "unidad": "RGPD:art:36",
+      "antes": "medidas para para mitigarlo.",
+      "despues": "medidas para mitigarlo."
+    },
+    {
+      "id": "C2-16a",
+      "unidad": "RGPD:art:58",
+      "antes": "sancionar a todo responsable o encargado del tratamiento con una advertencia",
+      "despues": "dirigir a todo responsable o encargado del tratamiento una advertencia"
+    },
+    {
+      "id": "C2-16b",
+      "unidad": "RGPD:art:58",
+      "antes": "sancionar a todo responsable o encargado del tratamiento con apercibimiento",
+      "despues": "dirigir a todo responsable o encargado del tratamiento un apercibimiento"
+    },
+    {
+      "id": "C2-17",
+      "unidad": "RGPD:art:83",
+      "antes": "las obligaciones de la autoridad de control a tenor del artículo 41, apartado 4.",
+      "despues": "las obligaciones del organismo de supervisión a tenor del artículo 41, apartado 4."
+    },
+    {
+      "id": "C2-18",
+      "unidad": "RGPD:art:88",
+      "antes": "protección de los bienes de empleados o clientes",
+      "despues": "protección de los bienes de empleadores o clientes"
+    },
+    {
+      "id": "C2-19",
+      "unidad": "RGPD:art:89",
+      "antes": "siempre que sea probable que esos derechos imposibiliten u obstaculicen gravemente el logro de los fines científicos y cuanto esas excepciones",
+      "despues": "siempre y cuando sea probable que esos derechos imposibiliten u obstaculicen gravemente el logro de los fines científicos y cuando esas excepciones"
+    }
+  ],
+  "diferencias_conocidas": [
+    {
+      "unidad": "RGPD:art:45",
+      "original": "6 La Comisión",
+      "consolidada": "6. La Comisión",
+      "motivo": "Errata del DO L 119 (falta el punto tras el número del apartado 6) que la versión consolidada arregla sin corrección de errores oficial. Se mantiene el texto publicado."
+    }
+  ]
+}

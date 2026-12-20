@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<response><status><code>200</code></status><data><texto>
+  <bloque id="pr" tipo="preambulo" titulo="[preambulo]">
+    <version id_norma="X" fecha_publicacion="20181206" fecha_vigencia="20181207"><p class="parrafo">Preámbulo que no se indexa.</p></version>
+  </bloque>
+  <bloque id="ti" tipo="encabezado" titulo="TÍTULO I">
+    <version id_norma="X" fecha_publicacion="20181206" fecha_vigencia="20181207">
+      <p class="titulo_num">TÍTULO I</p><p class="titulo_tit">Disposiciones generales</p>
+    </version>
+  </bloque>
+  <bloque id="a1" tipo="precepto" titulo="Artículo 1">
+    <version id_norma="X" fecha_publicacion="20181206" fecha_vigencia="20181207">
+      <p class="articulo">Artículo 1. Objeto.</p>
+      <p class="parrafo">1. Redacción original.</p>
+    </version>
+    <version id_norma="Y" fecha_publicacion="20230509" fecha_vigencia="20230510">
+      <p class="articulo">Artículo 1. Objeto.</p>
+      <p class="parrafo">1. Redacción de 2023.</p>
+      <p class="parrafo">Segundo párrafo del apartado 1.</p>
+      <p class="parrafo">2. Segundo apartado:</p>
+      <p class="parrafo">a) una letra.</p>
+      <p class="nota_pie">Se modifica por la Ley Y.</p>
+    </version>
+    <version id_norma="Z" fecha_publicacion="20991230" fecha_vigencia="20991231">
+      <p class="articulo">Artículo 1. Objeto.</p>
+      <p class="parrafo">1. Redacción futura.</p>
+    </version>
+  </bloque>
+  <bloque id="a2" tipo="precepto" titulo="Artículo 1 bis">
+    <version id_norma="Y" fecha_publicacion="20230509" fecha_vigencia="20230510">
+      <p class="articulo">Artículo 1 bis. Añadido.</p>
+      <p class="parrafo">Texto sin apartados que cita el 3. de otra norma.</p>
+      <p class="parrafo">3. Un número que no toca no abre apartado.</p>
+    </version>
+  </bloque>
+  <bloque id="da" tipo="precepto" titulo="Disposición adicional primera">
+    <version id_norma="X" fecha_publicacion="20181206" fecha_vigencia="20181207">
+      <p class="articulo">Disposición adicional primera. Seguridad.</p>
+      <p class="parrafo">Texto de la adicional.</p>
+    </version>
+  </bloque>
+  <bloque id="dd" tipo="precepto" titulo="Disposición derogatoria única">
+    <version id_norma="X" fecha_publicacion="20181206" fecha_vigencia="20181207">
+      <p class="articulo">Disposición derogatoria única. Derogación normativa.</p>
+      <p class="parrafo">Queda derogada la ley anterior.</p>
+    </version>
+  </bloque>
+  <bloque id="fi" tipo="firma" titulo="[firma]">
+    <version id_norma="X" fecha_publicacion="20181206" fecha_vigencia="20181207"><p class="firma_rey">FELIPE R.</p></version>
+  </bloque>
+</texto></data></response>
