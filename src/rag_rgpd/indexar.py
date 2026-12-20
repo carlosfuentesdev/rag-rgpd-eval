@@ -119,7 +119,7 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         cliente = crear_embeddings(a.modelo)
         if a.intervalo:
-            RITMOS[a.modelo.split(":")[0]].intervalo_s = a.intervalo
+            RITMOS[a.modelo.split(":")[0] + "-emb"].intervalo_s = a.intervalo
         resumen = indexar(conn, cliente, a.estrategias, a.lote, conectar_con_vector, a.max_textos)
         print(resumen)
     return 1 if "detenido" in resumen else 0

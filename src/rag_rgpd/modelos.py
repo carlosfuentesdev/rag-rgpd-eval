@@ -74,7 +74,15 @@ class Ritmo:
 
 # Intervalos por defecto: holgados respecto a los límites gratuitos para no
 # encadenar 429 (calibrados en ADR-005).
-RITMOS = {"nim": Ritmo(2.0), "google": Ritmo(4.5)}
+# Embeddings y generación van por separado: las cuotas de Google son por modelo,
+# y compartir el ritmo hacía esperar 4,5 s entre el embedding de la pregunta y
+# la respuesta en cada consulta de la demo.
+RITMOS = {
+    "nim": Ritmo(2.0),
+    "google": Ritmo(4.5),
+    "nim-emb": Ritmo(2.0),
+    "google-emb": Ritmo(4.5),
+}
 
 
 def _post(
@@ -184,7 +192,7 @@ class NimEmbeddings:
             f"{NIM_BASE}/embeddings",
             cuerpo,
             {"Authorization": f"Bearer {self.clave}"},
-            RITMOS["nim"],
+            RITMOS["nim-emb"],
         )
         vectores = [
             np.asarray(d["embedding"], dtype=np.float32)
@@ -230,7 +238,7 @@ class GoogleEmbeddings:
             f"{GOOGLE_BASE}/models/{self.modelo}:batchEmbedContents",
             {"requests": peticiones},
             {"x-goog-api-key": self.clave},
-            RITMOS["google"],
+            RITMOS["google-emb"],
         )
         vectores = [np.asarray(e["values"], dtype=np.float32) for e in datos["embeddings"]]
         # batchEmbedContents no devuelve recuento de tokens.

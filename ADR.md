@@ -688,3 +688,73 @@ cosas.
 - Cada ejecución deja en `docs/evaluacion/AAAA-MM-DD/` las respuestas y los
   veredictos pregunta a pregunta. Cualquier cifra del informe se puede
   rastrear hasta su fila.
+
+---
+
+## ADR-008: Demo pública y modelo de amenazas
+
+**Fecha:** 2026-12-20
+**Estado:** Aceptada
+
+### Contexto
+
+La demo se publicará en Internet, con acceso anónimo. Detrás tiene:
+
+- claves gratuitas de Google y de NIM, con cuotas diarias (ADR-005);
+- una base Neon gratuita (ADR-002);
+- un LLM que obedece instrucciones escritas en lenguaje natural.
+
+Activos que proteger:
+
+1. las claves y la cadena de conexión;
+2. la cuota diaria de los proveedores, para que siga funcionando;
+3. la privacidad de quien pregunta: una pregunta puede contener datos
+   personales, y la IP ya es un dato personal;
+4. la integridad de las respuestas: que no se pueda hacer decir al asistente
+   lo que no dicen los textos, ni sacarle el prompt;
+5. el navegador de quien la usa: nada de inyectar HTML ni scripts.
+
+### Decisión
+
+| Amenaza | Defensa | Dónde |
+| --- | --- | --- |
+| Agotar la cuota o abusar con ráfagas | Límite por IP (5/min y 40/día, ventanas deslizantes en memoria) y **tope global diario** (300 consultas), guardado en Postgres para que un reinicio no lo ponga a cero. Una consulta a la vez. | `web/protecciones.py`, `demo_uso` |
+| Peticiones enormes | Pregunta de 3 a 500 caracteres; cuerpo de 4 KB como máximo (413). | `web/app.py` |
+| Inyección de prompt | Pregunta normalizada, sin caracteres de control y con `<` y `>` cambiados, dentro de `<pregunta>`; reglas en el mensaje de sistema; abstención obligatoria ante intentos de cambiar las reglas (ADR-006). **Control de salida:** si la respuesta contiene frases del prompt de sistema, se sustituye por la abstención. | `respuesta.py`, `filtrar_salida` |
+| Respuestas no fundamentadas | Citas validadas en el servidor. La página marca como «no verificada» la que no estaba entre los fragmentos recuperados. Solo enlaza a `eur-lex.europa.eu` y `www.boe.es`. | `web/app.py`, `app.js` |
+| XSS o HTML en la respuesta del modelo | El texto se inserta siempre con `textContent`. CSP estricta: `script-src 'self'`, sin scripts en línea ni `eval`. `frame-ancestors 'none'`. | `app.js`, cabeceras |
+| Uso desde otras webs | CORS cerrado por defecto: solo los orígenes de `DEMO_CORS_ORIGENES`. | `web/app.py` |
+| Datos personales en logs | Nunca se registra la pregunta, tampoco en los errores. Los mensajes de validación no repiten la entrada. Uvicorn arranca **sin access log**, porque registraría la IP. Las IP solo viven en memoria como hash con sal aleatoria por proceso. `demo_uso` solo guarda recuentos. | `web/app.py`, `Dockerfile`, tests |
+| Fuga de claves | Solo como variables de entorno del hosting. La imagen no copia `.env` (`.dockerignore`). Gitleaks en CI. Los errores de la API se devuelven genéricos y los de los proveedores se limpian de identificadores (`_ocultar`). | CI, `modelos.py` |
+| Falsear la IP para saltarse el límite | `X-Forwarded-For` solo se usa con `DEMO_CONFIAR_PROXY=1`, y entonces se toma la última entrada, la que añade el proxy propio. | `ip_cliente` |
+| Superficie innecesaria | Sin `/docs`, `/redoc` ni `/openapi.json`. Sin cabecera `Server`. Contenedor con usuario sin privilegios. | `crear_app`, `Dockerfile` |
+
+Cabeceras en todas las respuestas:
+
+- CSP;
+- `X-Content-Type-Options: nosniff`;
+- `X-Frame-Options: DENY`;
+- `Referrer-Policy: no-referrer`;
+- `Permissions-Policy`;
+- `Cross-Origin-Opener-Policy` y `Cross-Origin-Resource-Policy`;
+- HSTS;
+- `Cache-Control: no-store`.
+
+### Consecuencias
+
+- **El límite por IP vive en memoria.** Con varias instancias, o tras un
+  reinicio, cada una lleva su cuenta. El tope global sí es común, porque
+  está en Postgres. Para una demo gratuita de una instancia es suficiente.
+- **La defensa contra inyección es de base, no una garantía.**
+  - El control de salida solo detecta la filtración literal del prompt.
+  - Un modelo que obedezca una inyección podría responder fuera de tema;
+    la evaluación (ADR-007, tipo `inyeccion`) mide cuántas veces pasa.
+  - El prompt de sistema no contiene secretos: si se filtra, se pierde poco.
+- **Detrás de un proxy sin configurar** (`DEMO_CONFIAR_PROXY` vacío), todas
+  las peticiones parecen venir de la IP del proxy, y el límite por IP pasa a
+  ser global. Es más restrictivo, no menos seguro. La guía de despliegue
+  explica cuándo activarlo.
+- **Ninguna consulta queda guardada.** No se puede auditar qué se preguntó.
+  Se acepta: es el precio de no tratar datos personales.
+- **Una consulta a la vez:** con varios visitantes simultáneos, esperan
+  turno. Es aceptable para el volumen previsto y protege la cuota.

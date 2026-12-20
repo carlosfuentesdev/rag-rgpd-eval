@@ -17,6 +17,10 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+web = [
+    "fastapi>=0.160,<1",
+    "uvicorn>=0.50,<1",
+]
 dev = [
     "pytest>=8,<9",
     "ruff>=0.6,<1",
@@ -26,7 +30,7 @@ dev = [
 where = ["src"]
 
 [tool.setuptools.package-data]
-rag_rgpd = ["migraciones/*.sql"]
+rag_rgpd = ["migraciones/*.sql", "web/estatico/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

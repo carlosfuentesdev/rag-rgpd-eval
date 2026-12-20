@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RAG RGPD · preguntas sobre el RGPD y la LOPDGDD</title>
+  <link rel="stylesheet" href="/estatico/estilo.css">
+  <script src="/estatico/app.js" defer></script>
+</head>
+<body>
+  <header>
+    <h1>Preguntas sobre el RGPD y la LOPDGDD</h1>
+    <p class="aviso"><strong>No es asesoría jurídica.</strong> Proyecto técnico de
+      portfolio: las respuestas pueden ser incompletas o erróneas. Comprueba siempre
+      el texto oficial enlazado en cada cita.</p>
+  </header>
+
+  <main>
+    <section aria-labelledby="t-preguntar">
+      <h2 id="t-preguntar">Pregunta</h2>
+      <form id="formulario">
+        <label for="pregunta">Tu pregunta (máx. 500 caracteres). No escribas datos
+          personales: no se guardan, pero tampoco hacen falta.</label>
+        <textarea id="pregunta" name="pregunta" maxlength="500" minlength="3" rows="3"
+          required placeholder="¿En qué plazo hay que notificar una brecha de seguridad?"></textarea>
+        <div class="fila">
+          <span id="contador" aria-live="polite">0/500</span>
+          <button type="submit" id="enviar">Preguntar</button>
+        </div>
+      </form>
+      <p id="uso" class="nota"></p>
+    </section>
+
+    <section id="resultado" aria-live="polite" hidden>
+      <h2>Respuesta</h2>
+      <div id="respuesta" class="respuesta"></div>
+      <h3>Citas</h3>
+      <ul id="citas"></ul>
+      <details>
+        <summary>Fragmentos recuperados</summary>
+        <ul id="recuperadas"></ul>
+      </details>
+      <p id="meta" class="nota"></p>
+    </section>
+
+    <section aria-labelledby="t-metricas">
+      <h2 id="t-metricas">Cómo de fiable es: métricas de la última evaluación</h2>
+      <p class="nota">Cifras medidas sobre un conjunto de oro de 53 preguntas
+        verificadas contra el texto oficial, tal como salieron (ADR-007).</p>
+      <div id="metricas">Cargando…</div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Textos: RGPD (EUR-Lex, © Unión Europea) y LOPDGDD (BOE). Código y metodología
+      en el repositorio del proyecto.</p>
+  </footer>
+</body>
+</html>
