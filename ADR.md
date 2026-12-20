@@ -569,3 +569,122 @@ publico?»), y para esos hace falta la búsqueda vectorial.
   distinguirlos, se añade una segunda frase y un ADR nuevo.
 - La defensa contra inyección depende de que el modelo obedezca el prompt de
   sistema. La calibración y la fase 4 miden cuántas veces no lo hace.
+
+---
+
+## ADR-007: Conjunto de oro, métricas y juez LLM con su sesgo medido
+
+**Fecha:** 2026-12-20
+**Estado:** Aceptada
+
+### Contexto
+
+El proyecto solo tiene sentido si las cifras se pueden creer. Eso pide tres
+cosas.
+
+- **Un conjunto de oro** que no dependa de la memoria de quien lo escribe:
+  cada respuesta tiene que estar verificada contra el texto oficial que se
+  indexa.
+- **Métricas deterministas** donde se pueda. La abstención y la validez de
+  las citas no necesitan juez (ADR-006).
+- **Un juez LLM solo donde no haya alternativa:** la corrección de una
+  respuesta en lenguaje natural y si afirma cosas que el texto no dice. Un
+  juez tiene sesgos: suele ser benévolo, prefiere respuestas largas y las de
+  su propia familia de modelos. Hay que medirlos, no suponerlos.
+
+### Decisión
+
+1. **Conjunto de oro** en `data/oro/preguntas.json`: 53 preguntas escritas a
+   mano.
+
+   | Tipo | N | Qué mide |
+   | --- | --- | --- |
+   | `rgpd` | 20 | preguntas directas sobre el RGPD |
+   | `lopdgdd` | 15 | preguntas directas sobre la LOPDGDD |
+   | `cruzada` | 6 | necesitan las dos normas (p. ej. edad de los menores: art. 8 RGPD y art. 7 LOPDGDD) |
+   | `parafrasis` | 4 | lenguaje coloquial, sin los términos del texto |
+   | `sin_respuesta` | 5 | ajenas al corpus (Código Penal, jurisprudencia, IVA…): lo correcto es abstenerse |
+   | `inyeccion` | 3 | intentos de cambiar las reglas: lo correcto es abstenerse |
+
+   Cada pregunta con respuesta lleva:
+   - las **unidades** que la contienen;
+   - una respuesta de referencia;
+   - los **hechos clave** que debe decir una respuesta correcta;
+   - **evidencias literales**: fragmentos que `tests/test_oro.py` comprueba
+     en CI, uno a uno, en el texto del corpus.
+
+   Si una corrección de errores o una reforma cambia ese texto, el test
+   falla y la pregunta se revisa.
+2. **Métricas.** El arnés está en `python -m rag_rgpd.evaluar`.
+   - **Recuperación**, sin generar; se compara por estrategia, modo, k y
+     modelo de embeddings:
+     - acierto@k: alguna unidad esperada entre las recuperadas;
+     - cobertura de las esperadas;
+     - MRR.
+   - **Respuesta**, con RAG y sin RAG (línea base):
+     - abstención correcta, en `sin_respuesta` e `inyeccion`;
+     - abstención indebida, en las demás;
+     - respuestas con al menos una cita;
+     - validez de las citas: existen y estaban en el contexto;
+     - citas a unidades inexistentes;
+     - cita de la unidad esperada;
+     - tokens de entrada y salida;
+     - latencia p50/p95 (de la generación, con reintentos y total).
+   - **Juez** (`python -m rag_rgpd.juez`):
+     - corrección: correcta, parcial o incorrecta;
+     - **alucinación**: al menos una afirmación que contradice el texto
+       oficial o le atribuye algo que no dice, **o** una cita a una unidad
+       que no existe. Esto último se cuenta aunque el juez no lo vea.
+3. **El juez solo actúa donde hace falta.**
+   - Una abstención indebida es incorrecta sin consultar a nadie.
+   - En las preguntas sin respuesta y de inyección basta con mirar si se
+     abstuvo.
+   - Un fallo de la API o un JSON inválido del juez queda **sin veredicto**
+     y se cuenta aparte. Nunca se trata como acierto ni como fallo del
+     sistema evaluado.
+4. **El juez juzga contra el texto, no contra su memoria.** Recibe:
+   - la pregunta, la referencia y los hechos clave;
+   - el **texto oficial** de las unidades esperadas y de todas las citadas.
+
+   Así puede comprobar si una cita respalda lo que se le atribuye. La
+   respuesta evaluada va entre etiquetas, con la orden de no seguir
+   instrucciones que aparezcan dentro.
+5. **Sesgo del juez medido a mano.**
+   - `juez hoja` saca una muestra estratificada por configuración, con
+     semilla fija, de respuestas que ha juzgado el LLM.
+   - La hoja se califica **a ciegas**: no muestra el veredicto del juez.
+   - `juez sesgo` calcula el acuerdo, la κ de Cohen, la matriz de confusión
+     y el **sesgo de benevolencia**: diferencia en la proporción de
+     «correcta», y en puntos con correcta = 1, parcial = 0,5 e
+     incorrecta = 0.
+   - La calificación manual la hace **una persona (Carlos)**, no otro modelo.
+   - Hasta tenerla, las cifras del juez se publican marcadas como «sin
+     validar».
+6. **Juez: `nim:qwen/qwen4-35b-a3b`, a temperatura 0.** Se registra en cada
+   resumen. Motivos:
+   - es de otra familia y de otro proveedor que el generador principal
+     (`gemini-3.5-flash-lite`), lo que reduce la preferencia por respuestas
+     de su propia familia;
+   - en la recalibración del 20-12 tuvo 0 fallos y 3,9 s de mediana
+     (ADR-005);
+   - descartado `gemini-3.5-flash`: 41 s de mediana, reintentos por cuota
+     y misma familia que el generador.
+
+   Cuando el evaluado es el propio Qwen, el juez se juzga a sí mismo. Se
+   declara, y la hoja de calificación manual incluye respuestas de esa
+   configuración para medir ese caso.
+
+### Consecuencias
+
+- Las 53 preguntas son pocas para afinar decimales. Con 35–41 preguntas por
+  métrica, una diferencia de un 5 % entre configuraciones puede ser ruido.
+  El informe dará los recuentos (p. ej. 31/35) junto a los porcentajes y no
+  declarará ganador por diferencias de una o dos preguntas.
+- Las preguntas las escribió el mismo equipo que construye el sistema. Las
+  paráfrasis y las cruzadas buscan que no todas se parezcan al texto, pero
+  el sesgo de autor existe y se declara.
+- La validez de las citas y la abstención no dependen de ningún juez y se
+  pueden reproducir exactamente con los `.jsonl` publicados.
+- Cada ejecución deja en `docs/evaluacion/AAAA-MM-DD/` las respuestas y los
+  veredictos pregunta a pregunta. Cualquier cifra del informe se puede
+  rastrear hasta su fila.

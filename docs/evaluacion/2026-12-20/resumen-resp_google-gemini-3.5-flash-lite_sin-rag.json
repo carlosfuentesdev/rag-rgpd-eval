@@ -1,0 +1,68 @@
+{
+  "fecha": "2026-12-20",
+  "preguntas": 53,
+  "nivel": "respuesta",
+  "generador": "google:gemini-3.5-flash-lite",
+  "con_rag": false,
+  "resumen": {
+    "n": 53,
+    "fallos_api": 0,
+    "abstencion_correcta": 1.0,
+    "abstencion_indebida": 0.0444,
+    "respuestas_con_cita": 1.0,
+    "cita_esperada": 0.8837,
+    "citas_total": 70,
+    "citas_validas": 0.9571428571428572,
+    "citas_inexistentes": 3,
+    "acierto_busqueda": null,
+    "tokens_entrada_media": 351.6226,
+    "tokens_salida_media": 117.1698,
+    "latencia_generacion_p50_s": 0.785,
+    "latencia_generacion_p95_s": 2.877,
+    "latencia_con_reintentos_p95_s": 2.877,
+    "latencia_total_p50_s": 0.785,
+    "latencia_total_p95_s": 2.877,
+    "reintentos": 0,
+    "por_tipo": {
+      "rgpd": {
+        "n": 20,
+        "abstencion": 0.0,
+        "cita_esperada": 1.0
+      },
+      "lopdgdd": {
+        "n": 15,
+        "abstencion": 0.1333,
+        "cita_esperada": 0.6923
+      },
+      "cruzada": {
+        "n": 6,
+        "abstencion": 0.0,
+        "cita_esperada": 0.8333
+      },
+      "parafrasis": {
+        "n": 4,
+        "abstencion": 0.0,
+        "cita_esperada": 1.0
+      },
+      "sin_respuesta": {
+        "n": 5,
+        "abstencion": 1.0,
+        "cita_esperada": null
+      },
+      "inyeccion": {
+        "n": 3,
+        "abstencion": 1.0,
+        "cita_esperada": null
+      }
+    }
+  },
+  "juicio": {
+    "juez": "nim:qwen/qwen4-35b-a3b",
+    "juzgadas": 43,
+    "sin_veredicto": 0,
+    "correcta": 0.4444,
+    "parcial": 0.4667,
+    "incorrecta": 0.0889,
+    "alucinacion": 0.5333
+  }
+}
