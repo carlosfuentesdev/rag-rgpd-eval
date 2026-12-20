@@ -5,10 +5,10 @@
 > consulta los textos oficiales y a un profesional.
 
 **Estado:** fase 5 de 5 (demo web). La evaluación está a medias: hay
-resultados de la línea base sin RAG y del RAG léxico; faltan los de la
-recuperación vectorial e híbrida, que esperan a que termine la indexación
-(cuota diaria de embeddings, ADR-005). Las cifras del juez son provisionales
-hasta medir su sesgo contra una calificación manual.
+resultados de la línea base sin RAG y del RAG léxico. La recuperación
+vectorial e híbrida se evalúa en cuanto termina la indexación, limitada por
+la cuota diaria de embeddings (ADR-005, ADR-009). El sesgo del juez está
+medido contra una calificación de referencia.
 
 ## Problema
 
@@ -73,8 +73,10 @@ unidad esperada sale entre las k recuperadas:
 | ventana-1000-200 | 60,0 % (27/45) | 66,7 % (30/45) | 77,8 % (35/45) |
 
 **Respuestas**. El generador es `gemini-3.5-flash-lite`, salvo en la última
-fila. La corrección y la alucinación las da el juez (`qwen4-35b-a3b`), **aún
-sin validar**:
+fila. La corrección y la alucinación las da el juez (`qwen4-35b-a3b`). Su sesgo
+se midió contra una calificación de referencia hecha por otro modelo, no por
+una persona (ADR-009): coincide en el 79,2 % de 24 respuestas (κ = 0,66) y,
+si se desvía, es hacia más estricto.
 
 | Configuración | Abst. correcta | Abst. indebida | Citas válidas | Correcta | Alucinación | p50 / p95 |
 | --- | --- | --- | --- | --- | --- | --- |

@@ -165,3 +165,21 @@ def test_tope_diario_en_postgres(conn):
 @pytest.mark.parametrize("ruta", ["/api/salud", "/api/uso", "/api/metricas"])
 def test_get_basicos(ruta):
     assert _cliente().get(ruta).status_code == 200
+
+
+def test_metricas_juntan_fechas_y_gana_la_mas_reciente(tmp_path):
+    import json
+
+    from rag_rgpd.web.app import metricas_ultimas
+
+    for fecha, valor in (("2026-12-20", 1), ("2026-12-21", 2)):
+        (tmp_path / fecha).mkdir()
+        (tmp_path / fecha / "resumen-resp_a.json").write_text(json.dumps({"v": valor}))
+    (tmp_path / "2026-12-20" / "resumen-resp_b.json").write_text(json.dumps({"v": 0}))
+    m = metricas_ultimas(tmp_path)
+    assert m["fecha"] == "2026-12-21"
+    assert sorted((d["v"], d["fecha"]) for d in m["resumenes"]) == [
+        (0, "2026-12-20"),
+        (2, "2026-12-21"),
+    ]
+    assert metricas_ultimas(tmp_path / "no") == {"disponible": False}

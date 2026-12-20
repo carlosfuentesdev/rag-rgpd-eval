@@ -118,7 +118,8 @@ async function cargarMetricas() {
       const r2 = x.resumen;
       const j = x.juicio || {};
       celda(f, x.generador);
-      celda(f, x.con_rag ? `RAG ${x.modo} k=${x.k}` : "sin RAG");
+      const emb = x.embeddings ? `, ${x.embeddings.replace(/^google:/, "")}` : "";
+      celda(f, x.con_rag ? `RAG ${x.modo} k=${x.k}, ${x.estrategia}${emb}` : "sin RAG");
       celda(f, pct(r2.abstencion_correcta));
       celda(f, pct(r2.abstencion_indebida));
       celda(f, pct(r2.citas_validas));
@@ -128,7 +129,7 @@ async function cargarMetricas() {
       tabla.appendChild(f);
     }
     const titulo = document.createElement("p");
-    titulo.textContent = `Evaluación del ${d.fecha}. Las columnas del juez son provisionales mientras no se mida su sesgo contra una calificación manual.`;
+    titulo.textContent = `Última evaluación: ${d.fecha}. Las columnas del juez son provisionales mientras no se mida su sesgo contra una calificación manual.`;
     caja.appendChild(titulo);
     caja.appendChild(tabla);
   } catch (_) {

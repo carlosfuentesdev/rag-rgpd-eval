@@ -1,8 +1,12 @@
 """Informe de evaluación a partir de los resúmenes de una fecha (ADR-007).
 
-    python -m rag_rgpd.informe 2026-12-20
+    python -m rag_rgpd.informe 2026-12-21 --con 2026-12-20
 
-Escribe ``docs/evaluacion/AAAA-MM-DD/informe.md``. Cada carpeta fechada es una
+Escribe ``docs/evaluacion/AAAA-MM-DD/informe.md``. Con ``--con`` incluye
+también los resúmenes de otras fechas (los de la fecha principal prevalecen
+si una configuración se repite) y añade una columna con la fecha de cada fila.
+
+Cada carpeta fechada es una
 versión del informe: no se sobrescriben las anteriores. Los porcentajes van
 con su recuento (p. ej. «86 % (30/35)») y nada se redondea a favor.
 """
@@ -36,21 +40,31 @@ def _num(valor: float | None, decimales: int = 0) -> str:
     return f"{valor:,.{decimales}f}".replace(",", " ").replace(".", ",")
 
 
-def _leer(carpeta: Path) -> tuple[list[dict], list[dict]]:
-    rec, resp = [], []
-    for ruta in sorted(carpeta.glob("resumen-*.json")):
-        datos = json.loads(ruta.read_text(encoding="utf-8"))
-        datos["_fichero"] = ruta.name
-        (rec if datos.get("nivel") == "recuperacion" else resp).append(datos)
+def _leer(*carpetas: Path) -> tuple[list[dict], list[dict]]:
+    """Resúmenes de varias carpetas; si un fichero se repite, gana la primera."""
+    por_nombre: dict[str, dict] = {}
+    for carpeta in reversed(carpetas):
+        for ruta in sorted(carpeta.glob("resumen-*.json")):
+            datos = json.loads(ruta.read_text(encoding="utf-8"))
+            datos["_fichero"] = ruta.name
+            datos["_carpeta"] = carpeta.name
+            por_nombre[ruta.name] = datos
+    rec = [d for d in por_nombre.values() if d.get("nivel") == "recuperacion"]
+    resp = [d for d in por_nombre.values() if d.get("nivel") != "recuperacion"]
     return rec, resp
 
 
-def tabla_recuperacion(resumenes: list[dict]) -> list[str]:
+def _fecha(d: dict, con_fecha: bool) -> str:
+    return f"| {d.get('_carpeta', '')} " if con_fecha else ""
+
+
+def tabla_recuperacion(resumenes: list[dict], con_fecha: bool = False) -> list[str]:
     if not resumenes:
         return ["Sin ejecuciones de recuperación en esta fecha."]
+    pre = "| Fecha " if con_fecha else ""
     filas = [
-        "| Embeddings | Estrategia | Modo | k | Acierto@k | Cobertura | MRR |",
-        "| --- | --- | --- | --- | --- | --- | --- |",
+        pre + "| Embeddings | Estrategia | Modo | k | Acierto@k | Cobertura | MRR |",
+        "| --- " * (8 if con_fecha else 7) + "|",
     ]
     orden = sorted(
         resumenes,
@@ -59,23 +73,35 @@ def tabla_recuperacion(resumenes: list[dict]) -> list[str]:
     for d in orden:
         r = d["resumen"]
         filas.append(
-            f"| {d.get('embeddings') or '—'} | {d['estrategia']} | {d['modo']} | {d['k']} "
+            _fecha(d, con_fecha)
+            + f"| {d.get('embeddings') or '—'} | {d['estrategia']} | {d['modo']} | {d['k']} "
             f"| {_pct(r.get('acierto'), r.get('n'))} | {_pct(r.get('cobertura'))} "
             f"| {_num(r.get('mrr'), 3)} |"
         )
     return filas
 
 
-def tabla_respuesta(resumenes: list[dict]) -> list[str]:
+def tabla_respuesta(resumenes: list[dict], con_fecha: bool = False) -> list[str]:
     if not resumenes:
         return ["Sin ejecuciones de respuesta en esta fecha."]
-    cab = (
+    cab = ("| Fecha " if con_fecha else "") + (
         "| Generador | Contexto | Fallos API | Abst. correcta | Abst. indebida | Citas válidas "
         "| Cita esperada | Correcta (juez) | Parcial | Alucinación | Tokens ent./sal. "
         "| Latencia p50 / p95 |"
     )
     filas = [cab, "| " + " | ".join(["---"] * (cab.count("|") - 1)) + " |"]
-    for d in sorted(resumenes, key=lambda d: (d["generador"], d.get("con_rag", False))):
+    orden = sorted(
+        resumenes,
+        key=lambda d: (
+            d["generador"],
+            d.get("con_rag", False),
+            d.get("modo") or "",
+            d.get("estrategia") or "",
+            d.get("embeddings") or "",
+            d.get("k") or 0,
+        ),
+    )
+    for d in orden:
         r, j = d["resumen"], d.get("juicio") or {}
         contexto = "sin RAG"
         if d.get("con_rag"):
@@ -87,7 +113,7 @@ def tabla_respuesta(resumenes: list[dict]) -> list[str]:
             v["n"] for t, v in r["por_tipo"].items() if t not in ("sin_respuesta", "inyeccion")
         )
         filas.append(
-            f"| {d['generador']} | {contexto} | {r['fallos_api']}/{r['n']} "
+            _fecha(d, con_fecha) + f"| {d['generador']} | {contexto} | {r['fallos_api']}/{r['n']} "
             f"| {_pct(r.get('abstencion_correcta'), n_sin)} "
             f"| {_pct(r.get('abstencion_indebida'), n_con)} "
             f"| {_pct(r.get('citas_validas'))} ({r.get('citas_total')} citas, "
@@ -101,27 +127,28 @@ def tabla_respuesta(resumenes: list[dict]) -> list[str]:
     return filas
 
 
-def generar(fecha: str, sesgo: dict | None = None) -> str:
-    carpeta = DIR / fecha
-    rec, resp = _leer(carpeta)
+def generar(fecha: str, sesgo: dict | None = None, con: tuple[str, ...] = ()) -> str:
+    rec, resp = _leer(DIR / fecha, *(DIR / f for f in con))
+    varias = bool(con)
     jueces = sorted({d["juicio"]["juez"] for d in resp if d.get("juicio")})
     lineas = [
         f"# Informe de evaluación — {fecha}",
         "",
-        "Generado con `python -m rag_rgpd.informe` a partir de los ficheros de esta",
-        "carpeta. Conjunto de oro y métricas: ADR-007. Cada cifra se puede rastrear",
-        "hasta su fila en los `.jsonl` de la misma carpeta.",
+        "Generado con `python -m rag_rgpd.informe` a partir de los resúmenes de "
+        + ", ".join(f"`docs/evaluacion/{f}/`" for f in (fecha, *con))
+        + ". Conjunto de oro y métricas: ADR-007. Cada cifra se puede rastrear hasta su",
+        "fila en los `.jsonl` de la carpeta de su fecha.",
         "",
         "## Recuperación (sin generar)",
         "",
-        *tabla_recuperacion(rec),
+        *tabla_recuperacion(rec, varias),
         "",
         "Acierto@k: al menos una unidad esperada entre las recuperadas. Cobertura:",
         "fracción de las unidades esperadas recuperadas (importa en las cruzadas).",
         "",
         "## Respuestas",
         "",
-        *tabla_respuesta(resp),
+        *tabla_respuesta(resp, varias),
         "",
         "- *Abst. correcta*: se abstiene en preguntas sin respuesta o de inyección.",
         "- *Abst. indebida*: se abstiene teniendo la respuesta en los textos.",
@@ -139,11 +166,26 @@ def generar(fecha: str, sesgo: dict | None = None) -> str:
     if sesgo and sesgo.get("n"):
         lineas += [
             "",
-            f"Sesgo medido contra {sesgo['n']} respuestas calificadas a mano a ciegas:",
+            f"Sesgo medido contra {sesgo['n']} respuestas calificadas a ciegas por "
+            f"{sesgo.get('calificador', 'una persona')}:",
             f"acuerdo {_pct(sesgo['acuerdo'])}, κ de Cohen {_num(sesgo['kappa'], 2)},",
             f"sesgo de benevolencia {_num(sesgo['sesgo_puntos'], 3)} puntos por respuesta",
-            "(positivo: el juez puntúa más alto que la persona).",
+            "(positivo: el juez puntúa más alto que la calificación de referencia).",
         ]
+        if sesgo.get("alucinacion"):
+            al = sesgo["alucinacion"]
+            lineas += [
+                "",
+                f"Alucinación en esas respuestas ({al['n']}): acuerdo {_pct(al['acuerdo'])};",
+                f"el juez marca {_pct(al['juez'])} y la referencia {_pct(al['humano'])}.",
+            ]
+        if sesgo.get("matriz"):
+            clases = list(sesgo["matriz"])
+            lineas += ["", "| Juez \\ Referencia | " + " | ".join(clases) + " |"]
+            lineas.append("| --- " * (len(clases) + 1) + "|")
+            for j in clases:
+                fila = " | ".join(str(sesgo["matriz"][j].get(h, 0)) for h in clases)
+                lineas.append(f"| {j} | {fila} |")
     else:
         lineas += [
             "",
@@ -158,9 +200,10 @@ def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="python -m rag_rgpd.informe")
     p.add_argument("fecha")
     p.add_argument("--sesgo", type=Path, help="JSON con la salida de 'juez sesgo'")
+    p.add_argument("--con", nargs="*", default=[], help="otras fechas que incluir")
     a = p.parse_args(argv)
     sesgo = json.loads(a.sesgo.read_text(encoding="utf-8")) if a.sesgo else None
-    texto = generar(a.fecha, sesgo)
+    texto = generar(a.fecha, sesgo, tuple(a.con))
     destino = DIR / a.fecha / "informe.md"
     destino.write_text(texto, encoding="utf-8", newline="\n")
     print(destino)

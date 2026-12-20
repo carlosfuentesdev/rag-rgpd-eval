@@ -1,0 +1,103 @@
+name: Evaluación completa
+
+# Campaña de evaluación de punta a punta (python -m rag_rgpd.campana, ADR-009):
+# indexa lo que falta dentro de la cuota diaria, evalúa recuperación y
+# respuestas, pasa el juez, genera el informe y sube los resultados a la rama
+# resultados-AAAA-MM-DD, de la que sale una PR que se revisa a mano.
+# Programada una sola vez, el 21 de diciembre a las 08:10 UTC (09:10 en
+# España), justo después del reinicio de la cuota de Google. Se puede lanzar a
+# mano. Necesita los secretos DATABASE_URL, GOOGLE_AI_STUDIO_API_KEY y
+# NVIDIA_NIM_API_KEY: sin ellos no hace nada.
+
+on:
+  schedule:
+    - cron: "10 8 21 12 *"
+  workflow_dispatch:
+    inputs:
+      sin_indexar:
+        description: "Saltar la indexación (si el índice ya está)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: indexar # nunca a la vez que la indexación diaria: comparten cuota
+  cancel-in-progress: false
+
+jobs:
+  campana:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      GOOGLE_AI_STUDIO_API_KEY: ${{ secrets.GOOGLE_AI_STUDIO_API_KEY }}
+      NVIDIA_NIM_API_KEY: ${{ secrets.NVIDIA_NIM_API_KEY }}
+    steps:
+      - name: Comprobar secretos
+        id: secretos
+        run: |
+          if [ -z "$DATABASE_URL" ] || [ -z "$GOOGLE_AI_STUDIO_API_KEY" ] || [ -z "$NVIDIA_NIM_API_KEY" ]; then
+            echo "::warning::Faltan secretos (DATABASE_URL, GOOGLE_AI_STUDIO_API_KEY o NVIDIA_NIM_API_KEY): no se evalúa."
+            echo "listo=no" >> "$GITHUB_OUTPUT"
+          else
+            echo "listo=si" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v7
+        if: steps.secretos.outputs.listo == 'si'
+
+      - uses: actions/setup-python@v7
+        if: steps.secretos.outputs.listo == 'si'
+        with:
+          python-version: "3.12"
+
+      - name: Instalar
+        if: steps.secretos.outputs.listo == 'si'
+        run: pip install -e .
+
+      - name: Campaña
+        id: campana
+        if: steps.secretos.outputs.listo == 'si'
+        continue-on-error: true
+        run: |
+          extra=""
+          if [ "${{ inputs.sin_indexar }}" = "true" ]; then extra="--sin-indexar"; fi
+          python -u -m rag_rgpd.campana $extra 2> >(grep -vE '^  [0-9]+/' >&2)
+
+      - name: Subir resultados a una rama
+        if: always() && steps.secretos.outputs.listo == 'si'
+        run: |
+          fecha=$(date +%F)
+          git config user.name "Carlos Fuentes Navarro"
+          git config user.email "154467729+carlosfuentesdev@users.noreply.github.com"
+          git switch -c "resultados-$fecha"
+          git add docs/evaluacion
+          if git diff --cached --quiet; then
+            echo "::warning::No hay resultados nuevos que subir."
+            exit 0
+          fi
+          git commit -q -m "Resultados de la evaluación completa del $fecha"
+          git push -q origin "resultados-$fecha"
+          echo "Rama resultados-$fecha subida." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Resumen
+        if: always() && steps.secretos.outputs.listo == 'si'
+        run: |
+          f="docs/evaluacion/$(date +%F)/campana.json"
+          if [ -f "$f" ]; then
+            { echo '```json'; cat "$f"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Copia de seguridad de los resultados
+        if: always() && steps.secretos.outputs.listo == 'si'
+        uses: actions/upload-artifact@v7
+        with:
+          name: evaluacion
+          path: docs/evaluacion/
+          retention-days: 30
+
+      - name: Marcar fallo si la campaña falló
+        if: steps.campana.outcome == 'failure'
+        run: exit 1

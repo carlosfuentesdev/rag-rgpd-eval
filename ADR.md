@@ -758,3 +758,77 @@ Cabeceras en todas las respuestas:
   Se acepta: es el precio de no tratar datos personales.
 - **Una consulta a la vez:** con varios visitantes simultáneos, esperan
   turno. Es aceptable para el volumen previsto y protege la cuota.
+
+---
+
+## ADR-009: Campaña de evaluación en Actions y calificación de referencia por otro modelo
+
+**Fecha:** 2026-12-20
+**Estado:** Aceptada. Modifica el punto 5 de ADR-007 (quién califica la hoja).
+
+### Contexto
+
+Hay que cerrar el proyecto sin depender del portátil. Faltan:
+
+- terminar la indexación, que está limitada por la cuota diaria de
+  embeddings (ADR-005);
+- la evaluación vectorial e híbrida y las respuestas con RAG;
+- el juicio de esas respuestas.
+
+El portátil se suspende: un `sleep` largo no es fiable, y la cuota se
+reinicia hacia las 09:00 en España.
+
+ADR-007 preveía que una persona, Carlos, calificara a mano la hoja que mide
+el sesgo del juez. Carlos ha pedido que la califique Claude, el asistente
+que desarrolla el proyecto, para no retrasar la publicación.
+
+### Decisión
+
+1. **Campaña en GitHub Actions.**
+   - `evaluacion.yml` ejecuta `python -m rag_rgpd.campana` una sola vez, el
+     21-12 a las 08:10 UTC, y también a mano.
+   - La campaña indexa `apartado-1500` y `articulo-4000` con un tope de 600
+     textos por modelo, y deriva `@768`.
+   - Evalúa con vectores **solo las estrategias completas**.
+   - Elige por acierto@8 híbrido la mejor combinación de embeddings y
+     estrategia.
+   - Con ella genera respuestas con los dos generadores, y con el principal
+     también la otra estrategia.
+   - Después pasa el juez y genera el informe con todas las fechas.
+   - Los resultados se suben a la rama `resultados-AAAA-MM-DD`; nada va
+     directo a `main`.
+   - `ventana-1000-200` sigue indexándose a diario (`indexar.yml`, 13:00 UTC,
+     300 textos por modelo) y se evaluará con vectores cuando esté completa.
+2. **Calificación de referencia por otro modelo, declarada como tal.**
+   - La hoja ciega de 24 respuestas del 20-12 la calificó Claude Opus 5.5,
+     con el texto oficial de cada unidad delante y sin ver los veredictos
+     del juez.
+   - El informe dice quién calificó (`--calificador`). No se presenta como
+     una calificación humana.
+   - La hoja, con una nota por respuesta, está en
+     `docs/evaluacion/2026-12-20/calificacion-manual.csv` para que
+     cualquiera pueda revisarla.
+
+### Consecuencias
+
+- **Resultado:**
+  - acuerdo del 79,2 % (19/24) y κ = 0,66;
+  - sesgo de −0,10 puntos por respuesta: el juez nunca puntúa por encima
+    de la referencia, y en 5 casos da «parcial» donde la referencia da
+    «correcta»;
+  - en alucinación, acuerdo del 91,7 %: el juez marca el 50 % y la
+    referencia el 41,7 %.
+
+  Con este sesgo, las tasas de «correcta» del juez son más bien una cota
+  inferior.
+- **El sesgo se mide entre dos LLM, no frente a una persona.** Claude es de
+  otra familia que el juez (Qwen) y que el generador principal (Gemini),
+  pero puede compartir sesgos con ellos. Una calificación humana sigue
+  siendo la validación de referencia. Basta con rellenar otra hoja y volver
+  a ejecutar `juez sesgo` e `informe --sesgo`.
+- La muestra del 20-12 solo tiene respuestas sin RAG y con RAG léxico. Se
+  asume que el sesgo del juez no cambia con las respuestas con RAG híbrido,
+  porque el juez y su prompt son los mismos. Es una suposición y se declara.
+- Si los secretos del repo no están configurados, el flujo no hace nada. La
+  campaña se puede ejecutar igual en local con `python -m rag_rgpd.campana`.
+  Es reanudable: no repite lo que ya existe en la carpeta de la fecha.
