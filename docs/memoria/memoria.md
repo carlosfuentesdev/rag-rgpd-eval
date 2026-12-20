@@ -177,7 +177,7 @@ Objetivos:
     calificó otro modelo (Claude Opus 5.5) con el texto oficial delante.
   - Se declara que es una calificación de referencia hecha por un modelo,
     no por una persona.
-  - Resultado: acuerdo del 79,2 % y κ de Cohen de 0,66. El juez nunca puntúa
+  - Resultado: acuerdo del 79,2 % y kappa de Cohen de 0,66. El juez nunca puntúa
     por encima de la referencia; su sesgo de −0,10 puntos por respuesta lo
     hace algo más estricto. En alucinación el acuerdo es del 91,7 %.
 
