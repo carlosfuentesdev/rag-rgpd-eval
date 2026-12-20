@@ -4,8 +4,9 @@
 > respuestas pueden ser incompletas o erróneas; para cualquier uso jurídico,
 > consulta los textos oficiales y a un profesional.
 
-**Estado:** fase 2 de 5 (ingesta y troceado). Todavía no hay respuestas ni
-resultados; esta página se irá completando con los números que salgan.
+**Estado:** fase 3 de 5 (recuperación y respuestas con citas). Todavía no
+hay resultados de evaluación; esta página se irá completando con los números
+que salgan.
 
 ## Problema
 
@@ -33,6 +34,23 @@ solo.
 4. **Demo web** con las métricas del último informe.
 
 Las decisiones están en [ADR.md](ADR.md).
+
+### Cómo responde
+
+- **Recuperación** vectorial, léxica (texto completo en español) o híbrida
+  (RRF). Por defecto, híbrida con k = 8 trozos (ADR-006).
+- **Modelos**, elegidos tras calibrar con llamadas reales (ADR-005, datos en
+  [docs/calibracion/](docs/calibracion/)):
+  - embeddings `gemini-embedding-001`, con `gemini-embedding-2` a 3.072 y a
+    768 dimensiones como alternativas;
+  - generador `gemini-3.5-flash-lite`, con `qwen/qwen4-35b-a3b` (NIM) y
+    `gemini-3.5-flash` como alternativas.
+- **Citas** con el identificador de la unidad (`[RGPD:art:33]`,
+  `[LOPDGDD:art:89]`). Se validan sin el modelo: si la unidad existe y si
+  estaba entre lo recuperado.
+- **Abstención** con una frase fija: «No consta en los textos del RGPD ni de
+  la LOPDGDD.».
+- **Línea base sin RAG**: el mismo modelo con el mismo formato, sin contexto.
 
 ## Resultados
 
@@ -127,14 +145,39 @@ nunca van al repo.
 | Variable | Para qué |
 | --- | --- |
 | `DATABASE_URL` | Postgres con pgvector (Neon, ADR-002) |
-| `NVIDIA_NIM_API_KEY` | LLM y embeddings en NVIDIA NIM (gratuito) |
-| `GOOGLE_AI_STUDIO_API_KEY` | Alternativa en Google AI Studio (gratuito) |
+| `NVIDIA_NIM_API_KEY` | Generador alternativo en NVIDIA NIM (gratuito). Sus embeddings no están disponibles para la cuenta (ADR-005). |
+| `GOOGLE_AI_STUDIO_API_KEY` | Embeddings y generador principal en Google AI Studio (gratuito) |
 
 Aplicar el esquema a la base configurada:
 
 ```bash
 pip install -e .
 python -m rag_rgpd.db
+```
+
+Calcular embeddings (reanudable, respetando la cuota diaria de Google, ADR-005):
+
+```bash
+python -m rag_rgpd.indexar --modelo google:gemini-embedding-001 --max-textos 950
+python -m rag_rgpd.indexar --modelo google:gemini-embedding-2 --truncar-a 768  # sin cuota
+```
+
+El flujo `.github/workflows/indexar.yml` hace lo mismo cada día en GitHub
+Actions si el repo tiene los secretos `DATABASE_URL` y
+`GOOGLE_AI_STUDIO_API_KEY`.
+
+Preguntar a mano (no se registra la pregunta):
+
+```bash
+python -m rag_rgpd.preguntar "¿En qué plazo hay que notificar una brecha de seguridad?"
+python -m rag_rgpd.preguntar --sin-rag "..."   # línea base, sin contexto
+```
+
+Calibrar modelos de nuevo (escribe en `docs/calibracion/`):
+
+```bash
+python -m rag_rgpd.calibracion embeddings
+python -m rag_rgpd.calibracion generadores --modelo-embeddings google:gemini-embedding-001
 ```
 
 ## Límites
@@ -146,3 +189,9 @@ Se irán documentando con los resultados. De partida:
 - Los considerandos corregidos del RGPD no tienen versión consolidada contra
   la que cotejarse; se revisaron a mano.
 - El preámbulo de la LOPDGDD no se indexa (no es parte dispositiva).
+- La cuota gratuita de embeddings de Google es de 1.000 textos al día por
+  modelo: indexar el corpus entero con dos modelos lleva unos 3 días.
+- La latencia de NIM varía mucho según el momento (de 2 s a más de 100 s por
+  respuesta en días distintos); las cifras llevan fecha.
+- La defensa contra inyección de prompts es básica (ADR-006) y depende de que
+  el modelo obedezca su prompt de sistema.

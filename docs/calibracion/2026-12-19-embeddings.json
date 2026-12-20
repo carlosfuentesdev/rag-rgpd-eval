@@ -1,0 +1,163 @@
+{
+  "fecha": "2026-12-19",
+  "pasajes": 28,
+  "nota": "Prueba gruesa, no es la evaluación. Pasajes: primer trozo articulo-4000.",
+  "modelos": {
+    "nim:nvidia/nemotron-3.5-embed-1b": {
+      "llamadas": [],
+      "estado": "error: HTTP 400: {\"status\":400,\"title\":\"Bad Request\",\"detail\":\"Function id 'df5396b2-ecdb-45f0-9a79-d1cc9a18d769': DEGRADED function cannot be invoked\"}"
+    },
+    "nim:nvidia/nemotron-3.5-embed-8b": {
+      "llamadas": [],
+      "estado": "error: HTTP 400: {\"status\":400,\"title\":\"Bad Request\",\"detail\":\"Function id '74e6ba8f-affb-4847-80e5-1d0a79d3b834': DEGRADED function cannot be invoked\"}"
+    },
+    "nim:nvidia/llama-3.2-nv-embedqa-1b-v1": {
+      "llamadas": [],
+      "estado": "error: HTTP 404: {\"status\":404,\"title\":\"Not Found\",\"detail\":\"Function 'b51e8011-e772-4c9a-8b02-618e99ae4467': Not found for account '[oculto]'\"}"
+    },
+    "nim:nvidia/llama-3.2-nemoretriever-1b-vlm-embed-v1": {
+      "llamadas": [],
+      "estado": "error: HTTP 404: {\"status\":404,\"title\":\"Not Found\",\"detail\":\"Function '6cb5bc77-9adc-48ac-85e2-c0ebceda934f': Not found for account '[oculto]'\"}"
+    },
+    "nim:nvidia/nv-embedqa-mistral-7b-v2": {
+      "llamadas": [],
+      "estado": "error: HTTP 404: {\"status\":404,\"title\":\"Not Found\",\"detail\":\"Function '6caf65cf-1c3a-4823-89a5-21b821640d99': Not found for account '[oculto]'\"}"
+    },
+    "nim:snowflake/arctic-embed-l": {
+      "llamadas": [],
+      "estado": "error: HTTP 404: {\"status\":404,\"title\":\"Not Found\",\"detail\":\"Function '1528a0ad-205a-46ac-a783-94e2372586a9': Not found for account '[oculto]'\"}"
+    },
+    "google:gemini-embedding-2": {
+      "llamadas": [
+        {
+          "tipo": "6 consultas",
+          "modelo": "google:gemini-embedding-2",
+          "tokens_entrada": 91,
+          "tokens_salida": 0,
+          "latencia_s": 1.071058699999412,
+          "reintentos": 0,
+          "estimado": true
+        },
+        {
+          "tipo": "28 pasajes",
+          "modelo": "google:gemini-embedding-2",
+          "tokens_entrada": 11313,
+          "tokens_salida": 0,
+          "latencia_s": 1.3042227000005369,
+          "reintentos": 0,
+          "estimado": true
+        },
+        {
+          "tipo": "1 pasaje de 4037 caracteres",
+          "modelo": "google:gemini-embedding-2",
+          "tokens_entrada": 1009,
+          "tokens_salida": 0,
+          "latencia_s": 0.5438804000004893,
+          "reintentos": 0,
+          "estimado": true
+        }
+      ],
+      "dimension": 3072,
+      "sondas_top1": 5,
+      "sondas_total": 6,
+      "sondas_detalle": {
+        "RGPD:art:33": "RGPD:art:33",
+        "LOPDGDD:art:7": "LOPDGDD:art:7",
+        "RGPD:art:4": "RGPD:art:11",
+        "RGPD:art:37": "RGPD:art:37",
+        "LOPDGDD:art:89": "LOPDGDD:art:89",
+        "RGPD:art:83": "RGPD:art:83"
+      },
+      "pasaje_largo_ok": true,
+      "estado": "ok"
+    },
+    "google:gemini-embedding-2@768": {
+      "llamadas": [
+        {
+          "tipo": "6 consultas",
+          "modelo": "google:gemini-embedding-2@768",
+          "tokens_entrada": 91,
+          "tokens_salida": 0,
+          "latencia_s": 0.4522153999969305,
+          "reintentos": 0,
+          "estimado": true
+        },
+        {
+          "tipo": "28 pasajes",
+          "modelo": "google:gemini-embedding-2@768",
+          "tokens_entrada": 11313,
+          "tokens_salida": 0,
+          "latencia_s": 1.1951765000012529,
+          "reintentos": 0,
+          "estimado": true
+        },
+        {
+          "tipo": "1 pasaje de 4037 caracteres",
+          "modelo": "google:gemini-embedding-2@768",
+          "tokens_entrada": 1009,
+          "tokens_salida": 0,
+          "latencia_s": 0.5152134000018123,
+          "reintentos": 0,
+          "estimado": true
+        }
+      ],
+      "dimension": 768,
+      "sondas_top1": 5,
+      "sondas_total": 6,
+      "sondas_detalle": {
+        "RGPD:art:33": "RGPD:art:33",
+        "LOPDGDD:art:7": "LOPDGDD:art:7",
+        "RGPD:art:4": "RGPD:art:11",
+        "RGPD:art:37": "RGPD:art:37",
+        "LOPDGDD:art:89": "LOPDGDD:art:89",
+        "RGPD:art:83": "RGPD:art:83"
+      },
+      "pasaje_largo_ok": true,
+      "estado": "ok"
+    },
+    "google:gemini-embedding-001": {
+      "llamadas": [
+        {
+          "tipo": "6 consultas",
+          "modelo": "google:gemini-embedding-001",
+          "tokens_entrada": 91,
+          "tokens_salida": 0,
+          "latencia_s": 0.9168192999968596,
+          "reintentos": 0,
+          "estimado": true
+        },
+        {
+          "tipo": "28 pasajes",
+          "modelo": "google:gemini-embedding-001",
+          "tokens_entrada": 11313,
+          "tokens_salida": 0,
+          "latencia_s": 1.1611642999996548,
+          "reintentos": 0,
+          "estimado": true
+        },
+        {
+          "tipo": "1 pasaje de 4037 caracteres",
+          "modelo": "google:gemini-embedding-001",
+          "tokens_entrada": 1009,
+          "tokens_salida": 0,
+          "latencia_s": 0.45606360000238055,
+          "reintentos": 0,
+          "estimado": true
+        }
+      ],
+      "dimension": 3072,
+      "sondas_top1": 6,
+      "sondas_total": 6,
+      "sondas_detalle": {
+        "RGPD:art:33": "RGPD:art:33",
+        "LOPDGDD:art:7": "LOPDGDD:art:7",
+        "RGPD:art:4": "RGPD:art:4",
+        "RGPD:art:37": "RGPD:art:37",
+        "LOPDGDD:art:89": "LOPDGDD:art:89",
+        "RGPD:art:83": "RGPD:art:83"
+      },
+      "pasaje_largo_ok": true,
+      "estado": "ok"
+    }
+  }
+}

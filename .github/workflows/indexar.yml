@@ -1,0 +1,84 @@
+name: Indexar embeddings
+
+# La cuota gratuita de embeddings de Google es de 1.000 textos al día por
+# modelo (ADR-005): este flujo calcula cada día los que faltan, sin pasarse,
+# hasta completar el corpus. Es reanudable e idempotente; cuando no queda nada
+# pendiente no gasta cuota. Necesita los secretos DATABASE_URL y
+# GOOGLE_AI_STUDIO_API_KEY del repo: sin ellos no hace nada.
+
+on:
+  schedule:
+    - cron: "40 8 * * *" # tras el reinicio de la cuota (medianoche del Pacífico)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: indexar
+  cancel-in-progress: false
+
+jobs:
+  indexar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      GOOGLE_AI_STUDIO_API_KEY: ${{ secrets.GOOGLE_AI_STUDIO_API_KEY }}
+    steps:
+      - name: Comprobar secretos
+        id: secretos
+        run: |
+          if [ -z "$DATABASE_URL" ] || [ -z "$GOOGLE_AI_STUDIO_API_KEY" ]; then
+            echo "::notice::Faltan los secretos DATABASE_URL o GOOGLE_AI_STUDIO_API_KEY: no se indexa."
+            echo "listo=no" >> "$GITHUB_OUTPUT"
+          else
+            echo "listo=si" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v7
+        if: steps.secretos.outputs.listo == 'si'
+
+      - uses: actions/setup-python@v7
+        if: steps.secretos.outputs.listo == 'si'
+        with:
+          python-version: "3.12"
+
+      - name: Instalar
+        if: steps.secretos.outputs.listo == 'si'
+        run: pip install -e .
+
+      - name: Indexar (máx. 950 textos por modelo)
+        if: steps.secretos.outputs.listo == 'si'
+        run: |
+          fallo=0
+          for m in google:gemini-embedding-001 google:gemini-embedding-2; do
+            echo "== $m"
+            python -m rag_rgpd.indexar --modelo "$m" --max-textos 950 --intervalo 20 \
+              2> >(grep -vE '^  [0-9]+/' >&2) || fallo=1
+          done
+          python -m rag_rgpd.indexar --modelo google:gemini-embedding-2 --truncar-a 768
+          exit $fallo
+
+      - name: Resumen
+        if: always() && steps.secretos.outputs.listo == 'si'
+        run: |
+          python - <<'EOF' >> "$GITHUB_STEP_SUMMARY"
+          from rag_rgpd.db import conectar
+          with conectar() as c:
+              print("| Modelo | Estrategia | Con vector | Trozos |")
+              print("| --- | --- | --- | --- |")
+              filas = c.execute("""
+                  SELECT m.modelo, t.estrategia, count(e.trozo_id), count(*)
+                  FROM trozos t
+                  CROSS JOIN (SELECT DISTINCT modelo FROM embeddings) m
+                  LEFT JOIN embeddings e ON e.trozo_id = t.id AND e.modelo = m.modelo
+                  GROUP BY 1, 2 ORDER BY 1, 2
+              """)
+              for f in filas:
+                  print("| " + " | ".join(map(str, f)) + " |")
+              (tam,) = c.execute(
+                  "SELECT pg_size_pretty(pg_database_size(current_database()))"
+              ).fetchone()
+              print(f"\nTamaño de la base: {tam}")
+          EOF

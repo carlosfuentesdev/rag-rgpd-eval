@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import sys
 
+from rag_rgpd.config import cargar_env
 from rag_rgpd.db import conectar, migrar
 from rag_rgpd.ingesta import corpus, fuentes
 
@@ -13,6 +14,7 @@ def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="python -m rag_rgpd.ingesta")
     p.add_argument("orden", choices=["descargar", "procesar", "cargar"])
     args = p.parse_args(argv)
+    cargar_env()
 
     if args.orden == "descargar":
         reg = fuentes.descargar(corpus.DIR_RAW)
