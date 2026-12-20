@@ -1,8 +1,7 @@
 # Informe de evaluación — 2026-12-20
 
-Generado con `python -m rag_rgpd.informe` a partir de los ficheros de esta
-carpeta. Conjunto de oro y métricas: ADR-007. Cada cifra se puede rastrear
-hasta su fila en los `.jsonl` de la misma carpeta.
+Generado con `python -m rag_rgpd.informe` a partir de los resúmenes de `docs/evaluacion/2026-12-20/`. Conjunto de oro y métricas: ADR-007. Cada cifra se puede rastrear hasta su
+fila en los `.jsonl` de la carpeta de su fecha.
 
 ## Recuperación (sin generar)
 
@@ -41,6 +40,16 @@ fracción de las unidades esperadas recuperadas (importa en las cruzadas).
 
 Juez: nim:qwen/qwen4-35b-a3b (ADR-007).
 
-**Sin validar:** todavía no hay calificación manual con la que medir el
-sesgo del juez. Las columnas *Correcta*, *Parcial* y *Alucinación* son
-provisionales.
+Sesgo medido contra 24 respuestas calificadas a ciegas por Claude Opus 5.5 (otro modelo, no una persona), con el texto oficial delante:
+acuerdo 79,2 %, κ de Cohen 0,66,
+sesgo de benevolencia -0,104 puntos por respuesta
+(positivo: el juez puntúa más alto que la calificación de referencia).
+
+Alucinación en esas respuestas (24): acuerdo 91,7 %;
+el juez marca 50,0 % y la referencia 41,7 %.
+
+| Juez \ Referencia | correcta | parcial | incorrecta |
+| --- | --- | --- | --- |
+| correcta | 11 | 0 | 0 |
+| parcial | 5 | 4 | 0 |
+| incorrecta | 0 | 0 | 4 |

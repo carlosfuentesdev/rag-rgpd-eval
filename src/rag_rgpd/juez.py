@@ -213,6 +213,8 @@ def main(argv: list[str] | None = None) -> int:
     h.add_argument("-n", type=int, default=24)
     s = sub.add_parser("sesgo")
     s.add_argument("hoja", type=Path)
+    s.add_argument("--calificador", default="una persona", help="quién calificó la hoja")
+    s.add_argument("--salida", type=Path, help="guardar el resultado en este JSON")
     a = p.parse_args(argv)
     sys.stdout.reconfigure(encoding="utf-8")
 
@@ -306,7 +308,11 @@ def main(argv: list[str] | None = None) -> int:
             "juez": round(sum(x for x, _ in aluc) / len(aluc), 4),
             "humano": round(sum(y for _, y in aluc) / len(aluc), 4),
         }
-    print(json.dumps(res, ensure_ascii=False, indent=2))
+    res["calificador"] = a.calificador
+    texto = json.dumps(res, ensure_ascii=False, indent=2)
+    if a.salida:
+        a.salida.write_text(texto + "\n", encoding="utf-8", newline="\n")
+    print(texto)
     return 0
 
 

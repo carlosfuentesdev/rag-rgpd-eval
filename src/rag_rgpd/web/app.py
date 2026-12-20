@@ -194,17 +194,20 @@ class Servicio:
 
 
 def metricas_ultimas(directorio: Path) -> dict:
-    """Resúmenes de la evaluación más reciente, para el panel de la demo."""
+    """Resúmenes de todas las evaluaciones fechadas, para el panel de la demo.
+
+    Si una misma configuración se evaluó en varias fechas, queda la más reciente.
+    """
     fechas = sorted(p for p in directorio.glob("????-??-??") if p.is_dir())
     if not fechas:
         return {"disponible": False}
-    ultima = fechas[-1]
-    resumenes = []
-    for ruta in sorted(ultima.glob("resumen-*.json")):
-        d = json.loads(ruta.read_text(encoding="utf-8"))
-        d.pop("_fichero", None)
-        resumenes.append(d)
-    return {"disponible": True, "fecha": ultima.name, "resumenes": resumenes}
+    por_nombre: dict[str, dict] = {}
+    for carpeta in fechas:
+        for ruta in sorted(carpeta.glob("resumen-*.json")):
+            d = json.loads(ruta.read_text(encoding="utf-8"))
+            d.setdefault("fecha", carpeta.name)
+            por_nombre[ruta.name] = d
+    return {"disponible": True, "fecha": fechas[-1].name, "resumenes": list(por_nombre.values())}
 
 
 def _app_desde_entorno():

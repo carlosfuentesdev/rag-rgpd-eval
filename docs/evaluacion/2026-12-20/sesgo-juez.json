@@ -1,0 +1,31 @@
+{
+  "n": 24,
+  "acuerdo": 0.7917,
+  "kappa": 0.6552,
+  "sesgo_correcta": -0.2083,
+  "sesgo_puntos": -0.1042,
+  "matriz": {
+    "correcta": {
+      "correcta": 11,
+      "parcial": 0,
+      "incorrecta": 0
+    },
+    "parcial": {
+      "correcta": 5,
+      "parcial": 4,
+      "incorrecta": 0
+    },
+    "incorrecta": {
+      "correcta": 0,
+      "parcial": 0,
+      "incorrecta": 4
+    }
+  },
+  "alucinacion": {
+    "n": 24,
+    "acuerdo": 0.9167,
+    "juez": 0.5,
+    "humano": 0.4167
+  },
+  "calificador": "Claude Opus 5.5 (otro modelo, no una persona), con el texto oficial delante"
+}

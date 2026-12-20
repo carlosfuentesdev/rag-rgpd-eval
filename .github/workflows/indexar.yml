@@ -1,14 +1,15 @@
 name: Indexar embeddings
 
 # La cuota gratuita de embeddings de Google es de 1.000 textos al día por
-# modelo (ADR-005): este flujo calcula cada día los que faltan, sin pasarse,
-# hasta completar el corpus. Es reanudable e idempotente; cuando no queda nada
+# modelo (ADR-005): este flujo calcula cada día hasta 300 de los que faltan
+# por modelo, hasta completar el corpus. Va a mediodía y con ese tope para
+# dejar cuota a la evaluación (evaluacion.yml) y a las consultas de la demo. Es reanudable e idempotente; cuando no queda nada
 # pendiente no gasta cuota. Necesita los secretos DATABASE_URL y
 # GOOGLE_AI_STUDIO_API_KEY del repo: sin ellos no hace nada.
 
 on:
   schedule:
-    - cron: "40 8 * * *" # tras el reinicio de la cuota (medianoche del Pacífico)
+    - cron: "0 13 * * *"
   workflow_dispatch:
 
 permissions:
@@ -48,13 +49,13 @@ jobs:
         if: steps.secretos.outputs.listo == 'si'
         run: pip install -e .
 
-      - name: Indexar (máx. 950 textos por modelo)
+      - name: Indexar (máx. 300 textos por modelo)
         if: steps.secretos.outputs.listo == 'si'
         run: |
           fallo=0
           for m in google:gemini-embedding-001 google:gemini-embedding-2; do
             echo "== $m"
-            python -m rag_rgpd.indexar --modelo "$m" --max-textos 950 --intervalo 20 \
+            python -m rag_rgpd.indexar --modelo "$m" --max-textos 300 --intervalo 20 \
               2> >(grep -vE '^  [0-9]+/' >&2) || fallo=1
           done
           python -m rag_rgpd.indexar --modelo google:gemini-embedding-2 --truncar-a 768

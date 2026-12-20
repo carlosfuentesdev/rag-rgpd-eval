@@ -54,3 +54,26 @@ def test_informe_con_recuperacion_y_respuesta(tmp_path, monkeypatch):
         "2026-12-20", {"n": 24, "acuerdo": 0.75, "kappa": 0.6, "sesgo_puntos": 0.0625}
     )
     assert "Sin validar" not in con_sesgo and "24 respuestas" in con_sesgo
+
+
+def test_informe_con_varias_fechas(tmp_path, monkeypatch):
+    monkeypatch.setattr(informe, "DIR", tmp_path)
+    rec = {
+        "nivel": "recuperacion",
+        "embeddings": None,
+        "estrategia": "articulo-4000",
+        "modo": "texto",
+        "k": 8,
+        "resumen": {"n": 45, "acierto": 0.5, "cobertura": 0.5, "mrr": 0.3},
+    }
+    for fecha, acierto in (("2026-12-20", 0.5), ("2026-12-21", 0.6)):
+        (tmp_path / fecha).mkdir()
+        datos = {**rec, "resumen": {**rec["resumen"], "acierto": acierto}}
+        (tmp_path / fecha / "resumen-rec_x.json").write_text(json.dumps(datos))
+    (tmp_path / "2026-12-20" / "resumen-rec_y.json").write_text(
+        json.dumps({**rec, "estrategia": "apartado-1500"})
+    )
+    texto = informe.generar("2026-12-21", None, ("2026-12-20",))
+    assert "| 2026-12-21 | — | articulo-4000 | texto | 8 | 60,0 % (27/45)" in texto
+    assert "| 2026-12-20 | — | apartado-1500 |" in texto
+    assert "50,0 % (22/45)" not in texto.split("apartado-1500")[0]  # la de 20-12 no se repite

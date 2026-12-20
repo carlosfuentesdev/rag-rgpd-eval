@@ -73,8 +73,10 @@ unidad esperada sale entre las k recuperadas:
 | ventana-1000-200 | 60,0 % (27/45) | 66,7 % (30/45) | 77,8 % (35/45) |
 
 **Respuestas**. El generador es `gemini-3.5-flash-lite`, salvo en la última
-fila. La corrección y la alucinación las da el juez (`qwen4-35b-a3b`), **aún
-sin validar**:
+fila. La corrección y la alucinación las da el juez (`qwen4-35b-a3b`). Su sesgo
+se midió contra una calificación de referencia hecha por otro modelo, no por
+una persona (ADR-009): coincide en el 79,2 % de 24 respuestas (κ = 0,66) y,
+si se desvía, es hacia más estricto.
 
 | Configuración | Abst. correcta | Abst. indebida | Citas válidas | Correcta | Alucinación | p50 / p95 |
 | --- | --- | --- | --- | --- | --- | --- |
