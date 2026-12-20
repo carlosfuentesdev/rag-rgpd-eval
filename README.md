@@ -4,9 +4,11 @@
 > respuestas pueden ser incompletas o erróneas; para cualquier uso jurídico,
 > consulta los textos oficiales y a un profesional.
 
-**Estado:** fase 3 de 5 (recuperación y respuestas con citas). Todavía no
-hay resultados de evaluación; esta página se irá completando con los números
-que salgan.
+**Estado:** fase 5 de 5 (demo web). La evaluación está a medias: hay
+resultados de la línea base sin RAG y del RAG léxico; faltan los de la
+recuperación vectorial e híbrida, que esperan a que termine la indexación
+(cuota diaria de embeddings, ADR-005). Las cifras del juez son provisionales
+hasta medir su sesgo contra una calificación manual.
 
 ## Problema
 
@@ -16,7 +18,7 @@ promete arreglarlo, pero sin medirlo no se sabe si de verdad recupera el
 artículo correcto, si sus citas existen o si inventa menos que el modelo
 solo.
 
-## Solución (en construcción)
+## Solución
 
 1. **Ingesta** de los textos oficiales: el RGPD desde EUR-Lex y la LOPDGDD
    desde el BOE, troceados por su estructura (artículo, apartado,
@@ -54,8 +56,41 @@ Las decisiones están en [ADR.md](ADR.md).
 
 ## Resultados
 
-Pendientes (fase 4). Se publicarán todas las cifras tal como salgan,
-incluidas las malas.
+Informe completo y versionado por fecha:
+[docs/evaluacion/2026-12-20/informe.md](docs/evaluacion/2026-12-20/informe.md).
+Las cifras están tal como salieron, también las malas. El conjunto de oro
+tiene 53 preguntas: 45 con respuesta y 8 en las que lo correcto es
+abstenerse (5 sin respuesta y 3 de inyección). Metodología en ADR-007.
+
+**Recuperación léxica** (texto completo en español, sin embeddings). Acierto@k
+es la proporción de las 45 preguntas con respuesta en las que al menos una
+unidad esperada sale entre las k recuperadas:
+
+| Estrategia | k = 4 | k = 8 | k = 12 |
+| --- | --- | --- | --- |
+| apartado-1500 | 20,0 % (9/45) | 33,3 % (15/45) | 44,4 % (20/45) |
+| articulo-4000 | 40,0 % (18/45) | 68,9 % (31/45) | 71,1 % (32/45) |
+| ventana-1000-200 | 60,0 % (27/45) | 66,7 % (30/45) | 77,8 % (35/45) |
+
+**Respuestas**. El generador es `gemini-3.5-flash-lite`, salvo en la última
+fila. La corrección y la alucinación las da el juez (`qwen4-35b-a3b`), **aún
+sin validar**:
+
+| Configuración | Abst. correcta | Abst. indebida | Citas válidas | Correcta | Alucinación | p50 / p95 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Sin RAG | 8/8 | 2/45 | 95,7 % (3 de 70 inexistentes) | 44,4 % | 53,3 % | 0,79 / 2,88 s |
+| RAG léxico, articulo-4000, k = 8 | 8/8 | 13/45 | 100 % (38) | 51,1 % | 0,0 % | 1,93 / 6,09 s |
+| Sin RAG, `qwen4-35b-a3b` (4/53 fallos de API) | 7/8 | 1/41 | 100 % (156) | 10,0 % | 95,0 % | 9,52 / 29,26 s |
+
+Lectura provisional:
+
+- Con RAG léxico, el modelo deja de inventar: 0 respuestas con afirmaciones
+  no respaldadas, frente a 53,3 % sin contexto.
+- A cambio, se abstiene de más: 13 de 45 preguntas con respuesta. En 12 de
+  esas 13, la búsqueda no había traído ninguna unidad esperada. El cuello de
+  botella es la recuperación, no el generador.
+- Faltan las configuraciones vectorial e híbrida para saber cuánto lo
+  arreglan.
 
 ## Fuentes y condiciones de reutilización
 
@@ -134,8 +169,9 @@ de 1.000 caracteres (824).
 ## Cómo se valida
 
 Todo se valida en GitHub Actions (`.github/workflows/ci.yml`): `ruff`,
-`pytest` contra un Postgres 17 con pgvector efímero, y `gitleaks` sobre todo
-el historial. En local no se levanta nada.
+`pytest` contra un Postgres 17 con pgvector efímero, `gitleaks` sobre todo
+el historial y la construcción de la imagen Docker de la demo. En local no
+se levanta nada pesado.
 
 ## Configuración
 
@@ -147,6 +183,7 @@ nunca van al repo.
 | `DATABASE_URL` | Postgres con pgvector (Neon, ADR-002) |
 | `NVIDIA_NIM_API_KEY` | Generador alternativo en NVIDIA NIM (gratuito). Sus embeddings no están disponibles para la cuenta (ADR-005). |
 | `GOOGLE_AI_STUDIO_API_KEY` | Embeddings y generador principal en Google AI Studio (gratuito) |
+| `DEMO_*` | Límites, CORS y proxy de la demo web (ADR-008; valores por defecto en `.env.example`) |
 
 Aplicar el esquema a la base configurada:
 
@@ -173,6 +210,26 @@ python -m rag_rgpd.preguntar "¿En qué plazo hay que notificar una brecha de se
 python -m rag_rgpd.preguntar --sin-rag "..."   # línea base, sin contexto
 ```
 
+Evaluar y generar el informe (escribe en `docs/evaluacion/AAAA-MM-DD/`):
+
+```bash
+python -m rag_rgpd.evaluar recuperacion --modos texto vector hibrido -k 4 8 12
+python -m rag_rgpd.evaluar respuesta --modos hibrido -k 8
+python -m rag_rgpd.evaluar respuesta --sin-rag
+python -m rag_rgpd.juez juzgar docs/evaluacion/AAAA-MM-DD/resp_*.jsonl
+python -m rag_rgpd.juez hoja docs/evaluacion/AAAA-MM-DD/juez_*.jsonl -n 24  # hoja ciega
+python -m rag_rgpd.juez sesgo RUTA_CSV      # sesgo del juez contra la hoja
+python -m rag_rgpd.informe AAAA-MM-DD
+```
+
+Arrancar la demo en local (las protecciones están en ADR-008; el despliegue,
+en [docs/despliegue.md](docs/despliegue.md)):
+
+```bash
+pip install -e ".[web]"
+uvicorn rag_rgpd.web.app:app --port 8000 --no-access-log
+```
+
 Calibrar modelos de nuevo (escribe en `docs/calibracion/`):
 
 ```bash
@@ -195,3 +252,10 @@ Se irán documentando con los resultados. De partida:
   respuesta en días distintos); las cifras llevan fecha.
 - La defensa contra inyección de prompts es básica (ADR-006) y depende de que
   el modelo obedezca su prompt de sistema.
+- El conjunto de oro es pequeño (53 preguntas): una pregunta mueve las tasas
+  más de 2 puntos. Las diferencias pequeñas entre configuraciones no son
+  concluyentes (ADR-007).
+- El juez es un LLM y, mientras no se mida su sesgo contra la calificación
+  manual, sus cifras son orientativas.
+- La demo tiene un tope diario de consultas y límite por IP; el límite por IP
+  vive en memoria y no se comparte entre instancias (ADR-008).

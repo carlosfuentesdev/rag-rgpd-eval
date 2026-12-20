@@ -33,7 +33,7 @@ def _poblar(conn):
 def test_migrar_es_idempotente(conn):
     assert migrar(conn) == []
     nombres = [r[0] for r in conn.execute("SELECT nombre FROM migraciones ORDER BY nombre")]
-    assert nombres == ["001_esquema.sql", "002_unidades_metadatos.sql"]
+    assert nombres == ["001_esquema.sql", "002_unidades_metadatos.sql", "003_demo_uso.sql"]
 
 
 def test_busqueda_por_coseno_y_texto(conn):

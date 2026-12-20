@@ -1,0 +1,98 @@
+:root {
+  --fondo: #fafaf7;
+  --texto: #1d1d1b;
+  --suave: #5c5c58;
+  --borde: #d8d6cf;
+  --acento: #1f4e8c;
+  --aviso: #fff4d6;
+  --error: #9b1c1c;
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fondo: #161615;
+    --texto: #ecebe6;
+    --suave: #a9a8a2;
+    --borde: #3a3936;
+    --acento: #8db4ec;
+    --aviso: #3a3220;
+    --error: #f0a3a3;
+  }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0 auto;
+  max-width: 52rem;
+  padding: 1.5rem 1rem 3rem;
+  font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: var(--fondo);
+  color: var(--texto);
+}
+
+h1 { font-size: 1.6rem; margin: 0 0 .5rem; }
+h2 { font-size: 1.2rem; margin-top: 2rem; }
+h3 { font-size: 1rem; }
+
+a { color: var(--acento); }
+
+.aviso {
+  background: var(--aviso);
+  border-radius: .4rem;
+  padding: .6rem .8rem;
+}
+
+label { display: block; margin-bottom: .4rem; color: var(--suave); }
+
+textarea {
+  width: 100%;
+  font: inherit;
+  padding: .6rem;
+  border: 1px solid var(--borde);
+  border-radius: .4rem;
+  background: transparent;
+  color: inherit;
+  resize: vertical;
+}
+
+.fila {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: .5rem;
+}
+
+button {
+  font: inherit;
+  padding: .5rem 1.2rem;
+  border: 0;
+  border-radius: .4rem;
+  background: var(--acento);
+  color: var(--fondo);
+  cursor: pointer;
+}
+
+button:disabled { opacity: .6; cursor: progress; }
+
+.nota { color: var(--suave); font-size: .9rem; }
+
+.respuesta {
+  white-space: pre-wrap;
+  border-left: 3px solid var(--acento);
+  padding: .4rem .9rem;
+}
+
+.respuesta.abstencion { border-color: var(--suave); color: var(--suave); }
+.respuesta.error { border-color: var(--error); color: var(--error); }
+
+.invalida { color: var(--error); font-size: .9rem; }
+
+table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+th, td { border-bottom: 1px solid var(--borde); padding: .35rem .4rem; text-align: left; }
+th { font-weight: 600; }
+
+#metricas { overflow-x: auto; }
+
+footer { margin-top: 3rem; color: var(--suave); font-size: .85rem; }
