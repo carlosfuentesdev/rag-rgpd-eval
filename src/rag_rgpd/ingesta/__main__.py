@@ -1,4 +1,4 @@
-"""python -m rag_rgpd.ingesta {descargar|procesar|cargar}"""
+"""python -m rag_rgpd.ingesta {descargar|procesar|cargar|verificar}"""
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ from rag_rgpd.ingesta import corpus, fuentes
 
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="python -m rag_rgpd.ingesta")
-    p.add_argument("orden", choices=["descargar", "procesar", "cargar"])
+    p.add_argument("orden", choices=["descargar", "procesar", "cargar", "verificar"])
     args = p.parse_args(argv)
     cargar_env()
 
@@ -27,6 +27,10 @@ def main(argv: list[str] | None = None) -> int:
             f"{len(unidades)} unidades escritas en {corpus.DIR_CORPUS} "
             "(integridad, correcciones y cotejo comprobados)"
         )
+    elif args.orden == "verificar":
+        from rag_rgpd.ingesta import verificacion
+
+        return verificacion.informar(verificacion.verificar())
     else:
         from rag_rgpd.ingesta.carga import cargar
 

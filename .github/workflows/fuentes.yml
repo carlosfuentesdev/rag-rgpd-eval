@@ -1,10 +1,11 @@
 name: Verificar fuentes
 
 # Descarga otra vez el RGPD y la LOPDGDD, los procesa con la comprobación de
-# integridad y compara el resultado con el corpus versionado. Si falla, o la
-# fuente ha cambiado (p. ej. una reforma de la LOPDGDD que ya está en vigor),
-# o el formato de la fuente ya no lo entiende el parser. No bloquea PR: la red
-# de terceros no debe romper el CI normal (ADR-003).
+# integridad y compara el resultado con el corpus versionado (ADR-013).
+# - Falla si el texto ha cambiado (p. ej. una reforma de la LOPDGDD ya en vigor),
+#   si el parser ya no entiende la fuente o si no se pudo comprobar ninguna norma.
+# - Si una web no responde, deja un aviso y comprueba la otra.
+# No bloquea PR: la red de terceros no debe romper el CI normal (ADR-003).
 
 on:
   schedule:
@@ -16,7 +17,7 @@ permissions:
 
 jobs:
   verificar:
-    name: Descargar, procesar y comparar con data/corpus
+    name: Comparar los textos oficiales con data/corpus
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -27,18 +28,6 @@ jobs:
           cache: pip
           cache-dependency-path: pyproject.toml
       - run: pip install -e .
-      - name: Descargar (peticiones espaciadas)
-        run: python -m rag_rgpd.ingesta descargar
-      - name: Procesar (falla si se pierde texto respecto a la fuente)
-        run: python -m rag_rgpd.ingesta procesar
-      - name: Comparar con el corpus versionado
-        run: |
-          set -euo pipefail
-          git diff --stat -- data/corpus/unidades.jsonl
-          if ! git diff --quiet -- data/corpus/unidades.jsonl; then
-            echo "::error::El texto de las fuentes ha cambiado respecto a data/corpus/unidades.jsonl"
-            git diff --unified=0 -- data/corpus/unidades.jsonl | head -c 20000
-            exit 1
-          fi
-          echo "Sin cambios en el texto. Metadatos de la descarga:"
-          git diff -- data/corpus/fuentes.json || true
+      - name: Descargar, procesar y comparar
+        shell: bash # con pipefail: el código de salida es el de la comprobación
+        run: python -m rag_rgpd.ingesta verificar | tee -a "$GITHUB_STEP_SUMMARY"
