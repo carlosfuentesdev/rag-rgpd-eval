@@ -1,0 +1,118 @@
+{
+  "fecha": "2026-12-21",
+  "pasos": [
+    {
+      "paso": "indexar google:gemini-embedding-001",
+      "resultado": "ok",
+      "min": 7.7
+    },
+    {
+      "paso": "indexar google:gemini-embedding-2",
+      "resultado": "ok",
+      "min": 7.4
+    },
+    {
+      "paso": "derivar @768",
+      "resultado": "ok",
+      "min": 0.0
+    },
+    {
+      "paso": "recuperación google:gemini-embedding-001",
+      "resultado": "ok",
+      "min": 4.6
+    },
+    {
+      "paso": "recuperación google:gemini-embedding-2",
+      "resultado": "ok",
+      "min": 4.6
+    },
+    {
+      "paso": "recuperación google:gemini-embedding-2@768",
+      "resultado": "ok",
+      "min": 1.4
+    },
+    {
+      "paso": "resp_google-gemini-3.5-flash-lite_google-gemini-embedding-2-768_apartado-1500_hibrido_k8",
+      "resultado": "ok",
+      "min": 4.1
+    },
+    {
+      "paso": "resp_google-gemini-3.5-flash-lite_google-gemini-embedding-2-768_articulo-4000_hibrido_k8",
+      "resultado": "ok",
+      "min": 4.1
+    },
+    {
+      "paso": "resp_nim-qwen-qwen4-35b-a3b_google-gemini-embedding-2-768_apartado-1500_hibrido_k8",
+      "resultado": "ok",
+      "min": 6.5
+    },
+    {
+      "paso": "juez resp_google-gemini-3.5-flash-lite_google-gemini-embedding-2-768_apartado-1500_hibrido_k8",
+      "resultado": "ok",
+      "min": 5.8
+    },
+    {
+      "paso": "juez resp_google-gemini-3.5-flash-lite_google-gemini-embedding-2-768_articulo-4000_hibrido_k8",
+      "resultado": "ok",
+      "min": 5.5
+    },
+    {
+      "paso": "juez resp_nim-qwen-qwen4-35b-a3b_google-gemini-embedding-2-768_apartado-1500_hibrido_k8",
+      "resultado": "ok",
+      "min": 14.7
+    },
+    {
+      "paso": "informe",
+      "resultado": "ok",
+      "min": 0.0
+    }
+  ],
+  "cobertura": {
+    "google:gemini-embedding-001": {
+      "apartado-1500": [
+        1002,
+        1002
+      ],
+      "articulo-4000": [
+        444,
+        444
+      ],
+      "ventana-1000-200": [
+        0,
+        824
+      ]
+    },
+    "google:gemini-embedding-2": {
+      "apartado-1500": [
+        1002,
+        1002
+      ],
+      "articulo-4000": [
+        444,
+        444
+      ],
+      "ventana-1000-200": [
+        0,
+        824
+      ]
+    },
+    "google:gemini-embedding-2@768": {
+      "apartado-1500": [
+        1002,
+        1002
+      ],
+      "articulo-4000": [
+        444,
+        444
+      ],
+      "ventana-1000-200": [
+        0,
+        824
+      ]
+    }
+  },
+  "mejor_recuperacion": {
+    "embeddings": "google:gemini-embedding-2@768",
+    "estrategia": "apartado-1500"
+  }
+}

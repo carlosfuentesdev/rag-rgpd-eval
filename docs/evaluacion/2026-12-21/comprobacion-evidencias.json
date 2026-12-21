@@ -1,0 +1,33 @@
+{
+  "fecha": "2026-12-21",
+  "que_mide": "Si las evidencias literales del conjunto de oro (data/oro/preguntas.json) aparecen en el texto de los trozos recuperados. Es más exigente que acierto@k, que solo mira si se recupera algún trozo de la unidad esperada.",
+  "metodo": "Comprobación puntual, fuera de la campaña. Recuperador con cada modo, k = 8, sobre las 45 preguntas con respuesta. Coincidencia de subcadena sin distinguir mayúsculas y con los espacios normalizados.",
+  "embeddings": "google:gemini-embedding-2@768",
+  "estrategia": "apartado-1500",
+  "k": 8,
+  "modos": {
+    "hibrido": {
+      "evidencias_en_contexto": 45,
+      "evidencias_total": 49,
+      "preguntas_con_todas": 41,
+      "preguntas_con_alguna": 42,
+      "preguntas": 45,
+      "incompletas": {
+        "P14": "0/1",
+        "P38": "1/2",
+        "P40": "0/1",
+        "P42": "0/1"
+      }
+    },
+    "vector": {
+      "evidencias_en_contexto": 48,
+      "evidencias_total": 49,
+      "preguntas_con_todas": 44,
+      "preguntas_con_alguna": 45,
+      "preguntas": 45,
+      "incompletas": {
+        "P38": "1/2"
+      }
+    }
+  }
+}

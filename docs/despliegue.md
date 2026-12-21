@@ -18,14 +18,14 @@ solo proceso. Las protecciones están en ADR-008.
    ```
 
 2. **El índice tiene que estar completo** para la configuración de la demo:
-   `apartado-1500` con `gemini-embedding-001`. Compruébalo con el resumen
+   `apartado-1500` con `gemini-embedding-2@768` (ADR-010). Compruébalo con el resumen
    del flujo «Indexar embeddings» o con:
 
    ```sql
    SELECT count(*) FROM trozos t
    WHERE t.estrategia = 'apartado-1500' AND NOT EXISTS (
      SELECT 1 FROM embeddings e
-     WHERE e.trozo_id = t.id AND e.modelo = 'google:gemini-embedding-001');
+     WHERE e.trozo_id = t.id AND e.modelo = 'google:gemini-embedding-2@768');
    -- debe dar 0
    ```
 

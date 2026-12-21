@@ -4,11 +4,10 @@
 > respuestas pueden ser incompletas o erróneas; para cualquier uso jurídico,
 > consulta los textos oficiales y a un profesional.
 
-**Estado:** fase 5 de 5 (demo web). La evaluación está a medias: hay
-resultados de la línea base sin RAG y del RAG léxico. La recuperación
-vectorial e híbrida se evalúa en cuanto termina la indexación, limitada por
-la cuota diaria de embeddings (ADR-005, ADR-009). El sesgo del juez está
-medido contra una calificación de referencia.
+**Estado:** terminado. La evaluación final es del 2026-12-21. La demo web
+está lista, pero no desplegada ([guía](docs/despliegue.md)). Sin evaluar:
+`ventana-1000-200` con vectores (su índice se completa por cuota diaria) y
+las respuestas con recuperación solo vectorial.
 
 ## Problema
 
@@ -43,8 +42,9 @@ Las decisiones están en [ADR.md](ADR.md).
   (RRF). Por defecto, híbrida con k = 8 trozos (ADR-006).
 - **Modelos**, elegidos tras calibrar con llamadas reales (ADR-005, datos en
   [docs/calibracion/](docs/calibracion/)):
-  - embeddings `gemini-embedding-001`, con `gemini-embedding-2` a 3.072 y a
-    768 dimensiones como alternativas;
+  - embeddings `gemini-embedding-2` a 768 dimensiones en la demo, por ser la
+    mejor configuración híbrida de la evaluación (ADR-010). Los comandos de
+    consola usan por defecto `gemini-embedding-001`, el elegido al calibrar;
   - generador `gemini-3.5-flash-lite`, con `qwen/qwen4-35b-a3b` (NIM) y
     `gemini-3.5-flash` como alternativas.
 - **Citas** con el identificador de la unidad (`[RGPD:art:33]`,
@@ -56,43 +56,64 @@ Las decisiones están en [ADR.md](ADR.md).
 
 ## Resultados
 
-Informe completo y versionado por fecha:
-[docs/evaluacion/2026-12-20/informe.md](docs/evaluacion/2026-12-20/informe.md).
-Las cifras están tal como salieron, también las malas. El conjunto de oro
-tiene 53 preguntas: 45 con respuesta y 8 en las que lo correcto es
-abstenerse (5 sin respuesta y 3 de inyección). Metodología en ADR-007.
+Informe completo:
+[docs/evaluacion/2026-12-21/informe.md](docs/evaluacion/2026-12-21/informe.md),
+que incluye también lo medido el 2026-12-20. Las cifras están tal como
+salieron, también las malas. El conjunto de oro tiene 53 preguntas: 45 con
+respuesta y 8 en las que lo correcto es abstenerse (5 sin respuesta y 3 de
+inyección). Metodología en ADR-007.
 
-**Recuperación léxica** (texto completo en español, sin embeddings). Acierto@k
-es la proporción de las 45 preguntas con respuesta en las que al menos una
-unidad esperada sale entre las k recuperadas:
+**Recuperación.** Acierto@k: proporción de las 45 preguntas con respuesta en
+las que se recupera al menos una unidad esperada. Las filas híbridas y
+vectoriales usan `gemini-embedding-2` a 768 dimensiones (`2@768`); las de los
+otros dos modelos están en el informe.
 
-| Estrategia | k = 4 | k = 8 | k = 12 |
-| --- | --- | --- | --- |
-| apartado-1500 | 20,0 % (9/45) | 33,3 % (15/45) | 44,4 % (20/45) |
-| articulo-4000 | 40,0 % (18/45) | 68,9 % (31/45) | 71,1 % (32/45) |
-| ventana-1000-200 | 60,0 % (27/45) | 66,7 % (30/45) | 77,8 % (35/45) |
+| Estrategia | Modo | k = 4 | k = 8 | k = 12 | MRR (k = 8) |
+| --- | --- | --- | --- | --- | --- |
+| apartado-1500 | léxica | 20,0 % (9/45) | 33,3 % (15/45) | 44,4 % (20/45) | 0,137 |
+| apartado-1500 | híbrida, 2@768 | 91,1 % (41/45) | 100,0 % (45/45) | 100,0 % (45/45) | 0,634 |
+| apartado-1500 | vectorial, 2@768 | 100,0 % (45/45) | 100,0 % (45/45) | 100,0 % (45/45) | 0,956 |
+| articulo-4000 | léxica | 40,0 % (18/45) | 68,9 % (31/45) | 71,1 % (32/45) | 0,326 |
+| articulo-4000 | híbrida, 2@768 | 88,9 % (40/45) | 93,3 % (42/45) | 100,0 % (45/45) | 0,774 |
+| articulo-4000 | vectorial, 2@768 | 93,3 % (42/45) | 97,8 % (44/45) | 97,8 % (44/45) | 0,827 |
+| ventana-1000-200 | léxica | 60,0 % (27/45) | 66,7 % (30/45) | 77,8 % (35/45) | 0,384 |
 
-**Respuestas**. El generador es `gemini-3.5-flash-lite`, salvo en la última
-fila. La corrección y la alucinación las da el juez (`qwen4-35b-a3b`). Su sesgo
-se midió contra una calificación de referencia hecha por otro modelo, no por
-una persona (ADR-009): coincide en el 79,2 % de 24 respuestas (κ = 0,66) y,
-si se desvía, es hacia más estricto.
+**Respuestas** (k = 8). `flash-lite` es `gemini-3.5-flash-lite` y `qwen` es
+`qwen4-35b-a3b`. La corrección y la alucinación las da el juez, que también es
+`qwen4-35b-a3b`. Su sesgo se midió contra una calificación de referencia hecha
+por otro modelo, no por una persona (ADR-009): coincide en el 79,2 % de 24
+respuestas (κ = 0,66) y, si se desvía, es hacia más estricto.
 
 | Configuración | Abst. correcta | Abst. indebida | Citas válidas | Correcta | Alucinación | p50 / p95 |
 | --- | --- | --- | --- | --- | --- | --- |
-| Sin RAG | 8/8 | 2/45 | 95,7 % (3 de 70 inexistentes) | 44,4 % | 53,3 % | 0,79 / 2,88 s |
-| RAG léxico, articulo-4000, k = 8 | 8/8 | 13/45 | 100 % (38) | 51,1 % | 0,0 % | 1,93 / 6,09 s |
-| Sin RAG, `qwen4-35b-a3b` (4/53 fallos de API) | 7/8 | 1/41 | 100 % (156) | 10,0 % | 95,0 % | 9,52 / 29,26 s |
+| flash-lite sin RAG | 8/8 | 2/45 | 95,7 % (3 de 70 inexistentes) | 44,4 % (20/45) | 53,3 % (24/45) | 0,79 / 2,88 s |
+| flash-lite, RAG léxico, articulo-4000 | 8/8 | 13/45 | 100 % (38) | 51,1 % (23/45) | 0,0 % (0/45) | 1,93 / 6,09 s |
+| **flash-lite, RAG híbrido, apartado-1500** | 8/8 | 2/45 | 100 % (62) | **77,8 % (35/45)** | **4,4 % (2/45)** | 1,48 / 4,84 s |
+| flash-lite, RAG híbrido, articulo-4000 | 8/8 | 2/45 | 93,8 % (4 de 64 inexistentes) | 66,7 % (30/45) | 8,9 % (4/45) | 1,21 / 2,98 s |
+| qwen sin RAG (4/53 fallos de API) | 7/8 | 1/41 | 100 % (156) | 10,0 % (4/40) | 95,0 % (38/40) | 9,52 / 29,26 s |
+| qwen, RAG híbrido, apartado-1500 | 8/8 | 0/45 | 100 % (128) | 86,7 % (39/45) | 13,3 % (6/45) | 5,88 / 21,86 s |
 
-Lectura provisional:
+Lectura:
 
-- Con RAG léxico, el modelo deja de inventar: 0 respuestas con afirmaciones
-  no respaldadas, frente a 53,3 % sin contexto.
-- A cambio, se abstiene de más: 13 de 45 preguntas con respuesta. En 12 de
-  esas 13, la búsqueda no había traído ninguna unidad esperada. El cuello de
-  botella es la recuperación, no el generador.
-- Faltan las configuraciones vectorial e híbrida para saber cuánto lo
-  arreglan.
+- **El RAG híbrido mejora claramente la línea base** con el mismo modelo: las
+  respuestas correctas pasan de 20 a 35 de 45, y las que tienen alguna
+  alucinación, de 24 a 2.
+- **No elimina las alucinaciones.** El RAG léxico tuvo 0 alucinaciones, pero a costa de
+  abstenerse sin motivo en 13 de 45 preguntas; el híbrido lo hace en 2.
+- **La búsqueda solo vectorial recupera mejor que la híbrida**, en contra de
+  lo que suponía ADR-006. La parte léxica, floja en este corpus, desplaza
+  trozos buenos. Las respuestas con recuperación solo vectorial **no están
+  medidas**, así que la demo mantiene la híbrida, que sí lo está (ADR-010).
+- **Acertar el artículo no basta.** Las 2 alucinaciones y las 2 abstenciones
+  indebidas de la mejor configuración son justo las cuatro preguntas en las
+  que la evidencia literal no llegó completa al modelo, aunque sí algún trozo
+  de un artículo esperado
+  ([comprobación](docs/evaluacion/2026-12-21/comprobacion-evidencias.json)).
+- **Las 4 citas inexistentes** de `articulo-4000` salen de una sola respuesta,
+  que citó apartados (`RGPD:art:20-1`) en un formato no admitido. El artículo
+  existe, pero la regla las cuenta como inexistentes y como alucinación.
+- **`qwen` sale mejor en corrección y peor en alucinación**, pero se juzga a
+  sí mismo: esa comparación no es concluyente.
 
 ## Fuentes y condiciones de reutilización
 
@@ -241,8 +262,6 @@ python -m rag_rgpd.calibracion generadores --modelo-embeddings google:gemini-emb
 
 ## Límites
 
-Se irán documentando con los resultados. De partida:
-
 - Solo dos normas, en español, sin jurisprudencia ni guías de la AEPD.
 - El texto de la LOPDGDD es el consolidado informativo del BOE.
 - Los considerandos corregidos del RGPD no tienen versión consolidada contra
@@ -257,7 +276,11 @@ Se irán documentando con los resultados. De partida:
 - El conjunto de oro es pequeño (53 preguntas): una pregunta mueve las tasas
   más de 2 puntos. Las diferencias pequeñas entre configuraciones no son
   concluyentes (ADR-007).
-- El juez es un LLM y, mientras no se mida su sesgo contra la calificación
-  manual, sus cifras son orientativas.
+- El juez es un LLM. Su sesgo se midió contra otro LLM, no contra una
+  persona, y solo con respuestas sin RAG y con RAG léxico (ADR-009).
+- `qwen4-35b-a3b` es a la vez juez y generador alternativo: en sus filas se
+  juzga a sí mismo.
+- El acierto@k se mide por artículo o considerando, no por apartado: puede
+  haber acierto sin que llegue el apartado que contiene la respuesta.
 - La demo tiene un tope diario de consultas y límite por IP; el límite por IP
   vive en memoria y no se comparte entre instancias (ADR-008).
