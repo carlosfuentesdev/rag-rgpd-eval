@@ -64,6 +64,7 @@ fracción de las unidades esperadas recuperadas (importa en las cruzadas).
 | 2026-12-21 | google:gemini-3.5-flash-lite | RAG hibrido k=8 apartado-1500, google:gemini-embedding-2@768 | 0/53 | 100,0 % (8/8) | 4,4 % (2/45) | 100,0 % (62 citas, 0 inexistentes) | 97,7 % | 77,8 % | 17,8 % | 4,4 % | 2 134 / 105 | 1,48 s / 4,84 s |
 | 2026-12-21 | google:gemini-3.5-flash-lite | RAG hibrido k=8 articulo-4000, google:gemini-embedding-2@768 | 0/53 | 100,0 % (8/8) | 4,4 % (2/45) | 93,8 % (64 citas, 4 inexistentes) | 93,0 % | 66,7 % | 24,4 % | 8,9 % | 3 944 / 94 | 1,21 s / 2,98 s |
 | 2026-12-20 | google:gemini-3.5-flash-lite | RAG texto k=8 articulo-4000 | 0/53 | 100,0 % (8/8) | 28,9 % (13/45) | 100,0 % (38 citas, 0 inexistentes) | 93,8 % | 51,1 % | 20,0 % | 0,0 % | 5 068 / 74 | 1,93 s / 6,09 s |
+| 2026-12-21 | google:gemini-3.5-flash-lite | RAG vector k=8 apartado-1500, google:gemini-embedding-2@768 | 0/53 | 100,0 % (8/8) | 0,0 % (0/45) | 100,0 % (66 citas, 0 inexistentes) | 100,0 % | 80,0 % | 20,0 % | 8,9 % | 1 674 / 116 | 1,57 s / 9,65 s |
 | 2026-12-20 | nim:qwen/qwen4-35b-a3b | sin RAG | 4/53 | 87,5 % (7/8) | 2,4 % (1/41) | 100,0 % (156 citas, 0 inexistentes) | 80,0 % | 10,0 % | 52,5 % | 95,0 % | 378 / 717 | 9,52 s / 29,26 s |
 | 2026-12-21 | nim:qwen/qwen4-35b-a3b | RAG hibrido k=8 apartado-1500, google:gemini-embedding-2@768 | 0/53 | 100,0 % (8/8) | 0,0 % (0/45) | 100,0 % (128 citas, 0 inexistentes) | 100,0 % | 86,7 % | 8,9 % | 13,3 % | 2 193 / 288 | 5,88 s / 21,86 s |
 

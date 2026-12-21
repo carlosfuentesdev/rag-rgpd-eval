@@ -212,14 +212,15 @@ de embeddings se abrevian: `001` es `gemini-embedding-001`, `2` es
 `ventana-1000-200` no se ha evaluado con vectores: su índice no estaba
 completo.
 
-**Respuestas** (k = 8; las híbridas, con `gemini-embedding-2@768`, la mejor
-configuración híbrida a k = 8). La corrección y la alucinación las da el juez:
+**Respuestas** (k = 8; las híbridas y la vectorial, con
+`gemini-embedding-2@768`, la mejor configuración híbrida a k = 8). La corrección y la alucinación las da el juez:
 
 | Configuración | Abst. correcta | Abst. indebida | Citas válidas | Correcta | Alucinación | p50 / p95 |
 | --- | --- | --- | --- | --- | --- | --- |
 | flash-lite sin RAG | 8/8 | 2/45 | 95,7 % (3 de 70 inexistentes) | 44,4 % (20/45) | 53,3 % (24/45) | 0,79 / 2,88 s |
 | flash-lite, RAG léxico, articulo-4000 | 8/8 | 13/45 | 100 % (38) | 51,1 % (23/45) | 0,0 % (0/45) | 1,93 / 6,09 s |
 | **flash-lite, RAG híbrido, apartado-1500** | 8/8 | 2/45 | 100 % (62) | **77,8 % (35/45)** | **4,4 % (2/45)** | 1,48 / 4,84 s |
+| flash-lite, RAG vectorial, apartado-1500 | 8/8 | 0/45 | 100 % (66) | 80,0 % (36/45) | 8,9 % (4/45) | 1,57 / 9,65 s |
 | flash-lite, RAG híbrido, articulo-4000 | 8/8 | 2/45 | 93,8 % (4 de 64 inexistentes) | 66,7 % (30/45) | 8,9 % (4/45) | 1,21 / 2,98 s |
 | qwen sin RAG (4/53 fallos de API) | 7/8 | 1/41 | 100 % (156) | 10,0 % (4/40) | 95,0 % (38/40) | 9,52 / 29,26 s |
 | qwen, RAG híbrido, apartado-1500 | 8/8 | 0/45 | 100 % (128) | 86,7 % (39/45) | 13,3 % (6/45) | 5,88 / 21,86 s |
@@ -241,13 +242,22 @@ configuración híbrida a k = 8). La corrección y la alucinación las da el jue
   lo que se supuso al diseñar el sistema (ADR-006). Con `apartado-1500` acierta
   en las 45 preguntas ya con k = 4, y su MRR es de 0,956 frente a 0,634. La
   lista léxica es floja en este corpus y, al fusionarla con el mismo peso,
-  desplaza trozos buenos. No se han medido las respuestas con recuperación
-  solo vectorial.
+  desplaza trozos buenos.
+- **Pero recuperar mejor no da respuestas claramente mejores.** Con la búsqueda
+  vectorial hay 36 respuestas correctas frente a 35, y ninguna abstención
+  indebida frente a 2, pero 4 respuestas con alguna alucinación frente a 2.
+  Son diferencias de una o dos preguntas, no concluyentes. La demo mantiene la
+  híbrida (ADR-011).
+- **Tener la evidencia tampoco basta.** De las 4 alucinaciones de la
+  configuración vectorial, solo en una faltaba parte de la evidencia. En las
+  otras 3 el modelo la tenía delante y añadió de más: por ejemplo, extendió a
+  todas las excepciones del artículo 22 del RGPD unas garantías que el
+  apartado 3 limita a dos de ellas.
 - **Acertar el artículo no basta.** El acierto@k se mide por artículo, no por
   apartado. Se comprobó aparte si las evidencias literales del conjunto de oro
   llegaban al modelo: con la híbrida llegan completas en 41 de 45 preguntas y
   con la vectorial, en 44. Las 4 que fallan con la híbrida son justo las 2
-  alucinaciones y las 2 abstenciones indebidas de la mejor configuración.
+  alucinaciones y las 2 abstenciones indebidas de esa configuración.
 - **Los trozos pequeños dan mejores respuestas** con `flash-lite`: 35 correctas
   con `apartado-1500` y 30 con `articulo-4000`, con casi la mitad de tokens de
   entrada (2.134 frente a 3.944 de media). Son solo 5 preguntas de diferencia.
@@ -260,6 +270,22 @@ configuración híbrida a k = 8). La corrección y la alucinación las da el jue
 - **Las abstenciones correctas son robustas:** el generador principal se
   abstiene en las 8 preguntas sin respuesta o de inyección en todas las
   configuraciones.
+
+# Conclusiones
+
+1. **El RAG aporta una mejora grande y medida.** Con el mismo generador, las
+   respuestas correctas pasan del 44,4 % al 77,8 % y las que tienen alguna
+   alucinación, del 53,3 % al 4,4 %. Con las dos búsquedas que usan vectores
+   y `apartado-1500`, todas las citas son válidas.
+2. **No elimina los errores.** Quedan respuestas parciales y alguna afirmación
+   que el texto oficial no respalda, incluso con el artículo correcto delante.
+   Por eso cada respuesta enlaza su fuente y el sistema no sustituye a un
+   profesional.
+3. **Medir cambió lo que se creía.** La búsqueda híbrida, elegida por diseño,
+   recupera peor que la vectorial sola. Y esa ventaja al recuperar no se
+   tradujo en respuestas claramente mejores.
+4. **Se puede hacer sin coste**, con niveles gratuitos, a cambio de cuotas
+   diarias y latencias variables que hay que respetar.
 
 # Seguridad y demo
 
@@ -292,6 +318,7 @@ La demo (FastAPI y una página estática) se diseñó para exponerse en público
 | 008 | Modelo de amenazas de la demo |
 | 009 | Campaña de evaluación en Actions; sesgo del juez medido contra otro modelo |
 | 010 | Configuración final de la demo a partir de la evaluación |
+| 011 | La demo sigue siendo híbrida tras medir las respuestas con búsqueda vectorial |
 
 # Limitaciones
 
@@ -302,7 +329,8 @@ La demo (FastAPI y una página estática) se diseñó para exponerse en público
 - El sesgo del juez se midió contra otro LLM, no contra una persona, y solo
   con respuestas sin RAG y con RAG léxico.
 - El juez es el mismo modelo que el generador alternativo.
-- Las respuestas con recuperación solo vectorial no están medidas.
+- Cada configuración se midió una sola vez: no se conoce la variación entre
+  ejecuciones.
 - Solo dos normas, en español; sin jurisprudencia ni guías de la AEPD.
 - El texto consolidado del BOE es informativo y no tiene valor jurídico.
 - **No es asesoría jurídica.**
@@ -310,8 +338,8 @@ La demo (FastAPI y una página estática) se diseñó para exponerse en público
 # Trabajo futuro
 
 - Calificación humana de la hoja de sesgo.
-- Evaluar las respuestas con recuperación solo vectorial, o con menos peso
-  para la parte léxica, y cambiar la demo si mejoran.
+- Repetir cada configuración varias veces para medir su variación, y probar la
+  híbrida con menos peso para la parte léxica.
 - Medir la recuperación por apartado, no solo por artículo.
 - Evaluar `ventana-1000-200` con vectores.
 - Reordenación (*reranking*) de los fragmentos recuperados.

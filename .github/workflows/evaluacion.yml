@@ -4,14 +4,12 @@ name: Evaluación completa
 # indexa lo que falta dentro de la cuota diaria, evalúa recuperación y
 # respuestas, pasa el juez, genera el informe y sube los resultados a la rama
 # resultados-AAAA-MM-DD, de la que sale una PR que se revisa a mano.
-# Programada una sola vez, el 21 de diciembre a las 08:10 UTC (09:10 en
-# España), justo después del reinicio de la cuota de Google. Se puede lanzar a
-# mano. Necesita los secretos DATABASE_URL, GOOGLE_AI_STUDIO_API_KEY y
+# Solo se lanza a mano: la programación era para la campaña del 21-12-2026.
+# Conviene lanzarla después de las 09:00 (España), cuando se reinicia la cuota
+# de Google. Necesita los secretos DATABASE_URL, GOOGLE_AI_STUDIO_API_KEY y
 # NVIDIA_NIM_API_KEY: sin ellos no hace nada.
 
 on:
-  schedule:
-    - cron: "10 8 21 12 *"
   workflow_dispatch:
     inputs:
       sin_indexar:

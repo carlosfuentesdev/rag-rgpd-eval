@@ -871,3 +871,42 @@ tres variantes de embeddings, y las respuestas con RAG híbrido. Datos en
   completas en 41 de 45 preguntas con la híbrida y en 44 con la vectorial.
 - Siguiente paso natural: evaluar las respuestas con recuperación solo
   vectorial y, si mejoran, cambiar el modo de la demo.
+
+---
+
+## ADR-011: La demo sigue siendo híbrida tras medir las respuestas vectoriales
+
+**Fecha:** 2026-12-21
+**Estado:** Aceptada. Cierra el punto pendiente de ADR-010.
+
+### Contexto
+
+ADR-010 dejó sin medir las respuestas con recuperación solo vectorial y fijó
+la condición para cambiar la demo: que mejoraran. Se midieron el mismo día,
+fuera de la campaña, con la misma configuración que la híbrida
+(`gemini-3.5-flash-lite`, `gemini-embedding-2@768`, `apartado-1500`, k = 8),
+el mismo juez y las mismas 53 preguntas.
+
+| Búsqueda | Correcta | Parcial | Incorrecta | Alucinación | Abst. indebida | Abst. correcta |
+| --- | --- | --- | --- | --- | --- | --- |
+| Híbrida | 35/45 | 8/45 | 2/45 | 2/45 | 2/45 | 8/8 |
+| Vectorial | 36/45 | 9/45 | 0/45 | 4/45 | 0/45 | 8/8 |
+
+### Decisión
+
+**La demo mantiene la búsqueda híbrida.** La vectorial no mejora con claridad:
+gana una respuesta correcta y evita dos abstenciones indebidas, pero dobla las
+respuestas con alguna alucinación, que es el error que más importa en un texto
+legal. El modo se puede cambiar con `DEMO_MODO` (`hibrido`, `vector` o
+`texto`).
+
+### Consecuencias
+
+- Las diferencias son de una o dos preguntas y cada configuración se midió una
+  sola vez. No demuestran que una búsqueda sea mejor que la otra.
+- Las 2 alucinaciones de la híbrida desaparecen con la vectorial (P14 y P42),
+  pero salen otras 4 (P11, P28, P38 y P41). Solo en P38 faltaba parte de la
+  evidencia literal; en las demás estaba en el contexto. Mejorar la
+  recuperación no basta para evitarlas.
+- `evaluacion.yml` deja de estar programado y se lanza solo a mano: la fecha
+  de ADR-009 ya pasó y el cron se habría repetido cada año.
