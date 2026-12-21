@@ -35,6 +35,31 @@ class ErrorIntegridad(RuntimeError):
     pass
 
 
+def analizar_rgpd(xhtml_b: bytes, cons_b: bytes) -> list[Unidad]:
+    """RGPD corregido, con la integridad y el cotejo comprobados."""
+    xhtml = xhtml_b.decode("utf-8")
+    unidades = rgpd.analizar(xhtml)
+    if fallos := rgpd.comprobar_integridad(xhtml, unidades):
+        raise ErrorIntegridad(f"Texto que no cuadra con la fuente: {fallos}")
+    # Correcciones de errores del RGPD, cotejadas con la versión consolidada.
+    correcciones = json.loads(CORRECCIONES.read_text(encoding="utf-8"))
+    rgpd.aplicar_correcciones(unidades, correcciones)
+    discrepancias = rgpd.cotejar_consolidado(
+        cons_b.decode("utf-8"), unidades, correcciones.get("diferencias_conocidas")
+    )
+    if discrepancias:
+        raise ErrorIntegridad(f"Artículos que no cuadran con la consolidada: {discrepancias}")
+    return unidades
+
+
+def analizar_lopdgdd(xml_b: bytes, corte: date) -> list[Unidad]:
+    """LOPDGDD vigente en la fecha de corte, con la integridad comprobada."""
+    unidades = lopdgdd.analizar(xml_b, corte)
+    if fallos := lopdgdd.comprobar_integridad(xml_b, unidades, corte):
+        raise ErrorIntegridad(f"Texto que no cuadra con la fuente: {fallos}")
+    return unidades
+
+
 def procesar(dir_raw: Path = DIR_RAW, corte: date | None = None) -> tuple[list[Unidad], dict]:
     """Analiza los ficheros descargados y comprueba que no se pierde texto."""
     descarga = json.loads((dir_raw / "descarga.json").read_text(encoding="utf-8"))
@@ -47,25 +72,12 @@ def procesar(dir_raw: Path = DIR_RAW, corte: date | None = None) -> tuple[list[U
         if fuentes.sha256(datos) != descarga[doc]["sha256"]:
             raise ErrorIntegridad(f"{doc}: el fichero no coincide con el sha256 de la descarga")
 
-    xhtml = xhtml_b.decode("utf-8")
-    u_rgpd = rgpd.analizar(xhtml)
-    u_lopd = lopdgdd.analizar(xml_b, corte)
-    fallos = rgpd.comprobar_integridad(xhtml, u_rgpd) + lopdgdd.comprobar_integridad(
-        xml_b, u_lopd, corte
-    )
-    if fallos:
-        raise ErrorIntegridad(f"Texto que no cuadra con la fuente: {fallos}")
-
-    # Correcciones de errores del RGPD, cotejadas con la versión consolidada.
+    u_rgpd = analizar_rgpd(xhtml_b, cons_b)
+    u_lopd = analizar_lopdgdd(xml_b, corte)
     correcciones = json.loads(CORRECCIONES.read_text(encoding="utf-8"))
-    rgpd.aplicar_correcciones(u_rgpd, correcciones)
-    discrepancias = rgpd.cotejar_consolidado(
-        cons_b.decode("utf-8"), u_rgpd, correcciones.get("diferencias_conocidas")
-    )
-    if discrepancias:
-        raise ErrorIntegridad(f"Artículos que no cuadran con la consolidada: {discrepancias}")
     refs = " y del ".join(d["referencia"].split(",")[0] for d in correcciones["diarios"].values())
 
+    version_rgpd = rgpd.version(xhtml_b.decode("utf-8"))
     ultima = lopdgdd.ultima_modificacion(xml_b, corte)
     meta = {
         "fecha_corte": corte.isoformat(),
@@ -75,9 +87,7 @@ def procesar(dir_raw: Path = DIR_RAW, corte: date | None = None) -> tuple[list[U
                 "titulo": fuentes.FUENTES["RGPD"]["titulo"],
                 "fuente_url": fuentes.FUENTES["RGPD"]["url_publica"],
                 "descarga_url": descarga["RGPD"]["url_final"],
-                "version_fuente": (
-                    f"{rgpd.version(xhtml)}, con las correcciones de errores del {refs}"
-                ),
+                "version_fuente": f"{version_rgpd}, con las correcciones de errores del {refs}",
                 "sustituciones_por_correccion": len(correcciones["correcciones"]),
                 "cotejo_url": descarga["RGPD_CONSOLIDADO"]["url_final"],
                 "cotejo_sha256": descarga["RGPD_CONSOLIDADO"]["sha256"],

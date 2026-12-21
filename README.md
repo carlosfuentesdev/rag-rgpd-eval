@@ -188,8 +188,14 @@ python -m rag_rgpd.ingesta procesar    # analiza, corrige, coteja y escribe data
 python -m rag_rgpd.ingesta cargar      # migra y carga unidades y trozos en DATABASE_URL
 ```
 
-Un workflow semanal (`Verificar fuentes`) repite la descarga y avisa si el
-texto de las fuentes ha cambiado.
+Un workflow semanal (`Verificar fuentes`) repite la descarga y falla si el
+texto de las fuentes ha cambiado. Si una web oficial no responde, deja un aviso
+y comprueba la otra (ADR-013). La misma comprobación se puede hacer a mano, sin
+claves y sin modificar el corpus:
+
+```bash
+python -m rag_rgpd.ingesta verificar
+```
 
 | | Unidades | Caracteres |
 | --- | --- | --- |

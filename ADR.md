@@ -966,3 +966,42 @@ con `demo.yml`.
 - Un test comprueba que las cifras de la página son las del informe.
 - La demo no prueba que el sistema responda en vivo. Quien quiera comprobarlo
   puede ejecutarlo en local con sus propias claves.
+
+---
+
+## ADR-013: Verificación de las fuentes: «no responde» no es «ha cambiado»
+
+**Fecha:** 2026-12-21
+**Estado:** Aceptada. Precisa el punto 6 de ADR-003.
+
+### Contexto
+
+La primera ejecución semanal de `Verificar fuentes` falló el 21-12-2026 con un
+`ConnectTimeout` en la descarga, y una repetición 10 minutos después falló igual.
+Por los tiempos, la descarga que no conectaba era la tercera, la del BOE. Desde
+el portátil las tres descargas funcionaban y el texto era idéntico al del corpus.
+
+El flujo trataba igual dos cosas distintas: que una web no responda y que el
+texto haya cambiado. Un fallo cada lunes sin cambio real acaba por ignorarse, y
+entonces tampoco se atiende el que importa. Además, al parar en la primera
+descarga fallida, no se comprobaba ninguna de las dos normas.
+
+### Decisión
+
+`python -m rag_rgpd.ingesta verificar` comprueba cada norma por separado, sin
+escribir en `data/`:
+
+| Situación | Resultado |
+| --- | --- |
+| El texto coincide | Correcto |
+| La web no responde tras dos intentos (sin conexión, 429 o 5xx) | Aviso; se sigue con la otra norma |
+| El texto ha cambiado | Falla e indica qué unidades |
+| Respuesta vacía, otro error HTTP o formato que no se entiende | Falla: hay que revisar el código |
+| No se ha podido comprobar ninguna norma | Falla |
+
+### Consecuencias
+
+- Un fallo del flujo vuelve a significar que hay algo que revisar.
+- **Un resultado correcto puede llevar un aviso de que falta una norma.** Si el
+  BOE sigue sin responder a GitHub, un cambio en la LOPDGDD no se detecta solo:
+  hay que ejecutar el comando de vez en cuando desde otra red.

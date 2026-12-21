@@ -61,6 +61,15 @@ def sha256(datos: bytes) -> str:
     return hashlib.sha256(datos).hexdigest()
 
 
+def pedir(cliente: httpx.Client, doc: str) -> httpx.Response:
+    f = FUENTES[doc]
+    r = cliente.get(f["url"], headers=f["cabeceras"])
+    r.raise_for_status()
+    if not r.content:
+        raise RuntimeError(f"{doc}: respuesta vacía ({r.status_code}) desde {f['url']}")
+    return r
+
+
 def descargar(destino: Path, cliente: httpx.Client | None = None) -> dict:
     """Descarga las dos fuentes en ``destino`` y escribe ``descarga.json``."""
     destino.mkdir(parents=True, exist_ok=True)
@@ -71,10 +80,7 @@ def descargar(destino: Path, cliente: httpx.Client | None = None) -> dict:
         for i, (doc, f) in enumerate(FUENTES.items()):
             if i:
                 time.sleep(PAUSA_S)
-            r = cliente.get(f["url"], headers=f["cabeceras"])
-            r.raise_for_status()
-            if not r.content:
-                raise RuntimeError(f"{doc}: respuesta vacía ({r.status_code}) desde {f['url']}")
+            r = pedir(cliente, doc)
             (destino / f["fichero"]).write_bytes(r.content)
             registro[doc] = {
                 "fichero": f["fichero"],
