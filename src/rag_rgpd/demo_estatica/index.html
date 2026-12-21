@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="53 preguntas sobre el RGPD y la LOPDGDD: qué responde el mismo modelo sin RAG y con RAG, con sus citas y el veredicto del juez.">
+  <title>RAG RGPD: el mismo modelo, sin RAG y con RAG</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="estilo.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header>
+    <h1>El mismo modelo, sin RAG y con RAG</h1>
+    <p>53 preguntas sobre el RGPD y la LOPDGDD. Elige una y compara qué respondió
+      el modelo de memoria y qué respondió con el texto oficial delante.</p>
+    <p class="aviso"><strong>Son respuestas grabadas</strong> en la evaluación del 20 y el
+      21 de diciembre de 2026, tal como salieron, errores incluidos. Aquí no se pueden
+      hacer preguntas nuevas. <strong>No es asesoría jurídica.</strong></p>
+  </header>
+
+  <main>
+    <section aria-labelledby="t-resumen">
+      <h2 id="t-resumen">Resultado global</h2>
+      <div class="tabla"><table id="resumen"></table></div>
+      <p class="nota">La corrección y las alucinaciones las valora otro modelo, no una
+        persona. En 24 respuestas coincidió el 79,2 % de las veces con una calificación
+        de referencia, hecha también por un modelo.</p>
+    </section>
+
+    <section aria-labelledby="t-preguntas">
+      <h2 id="t-preguntas">Preguntas</h2>
+      <div class="filtros">
+        <label>Mostrar
+          <select id="filtro">
+            <option value="todas">Todas</option>
+            <option value="mejora">El RAG mejora la respuesta</option>
+            <option value="empeora">El RAG la empeora</option>
+            <option value="fallos">El RAG no acierta del todo</option>
+            <option value="abstencion">Debe decir que no consta</option>
+          </select>
+        </label>
+        <label>Pregunta
+          <select id="pregunta"></select>
+        </label>
+        <div class="botones">
+          <button type="button" id="anterior">Anterior</button>
+          <button type="button" id="siguiente">Siguiente</button>
+        </div>
+      </div>
+      <p id="cuenta" class="nota" aria-live="polite"></p>
+    </section>
+
+    <article id="detalle" aria-live="polite" hidden>
+      <h2 id="enunciado"></h2>
+      <div id="oficial"></div>
+      <div class="columnas">
+        <section aria-labelledby="t-sin"><h3 id="t-sin">Sin RAG</h3><div id="sin_rag"></div></section>
+        <section aria-labelledby="t-con"><h3 id="t-con">Con RAG</h3><div id="con_rag"></div></section>
+      </div>
+    </article>
+    <p id="error" class="invalida" hidden>No se han podido cargar los datos. Recarga la página.</p>
+    <noscript><p class="aviso">Esta página necesita JavaScript para mostrar las respuestas.</p></noscript>
+  </main>
+
+  <footer>
+    <p>Modelo: <code>gemini-3.5-flash-lite</code> en las dos columnas. Con RAG recibe 8
+      fragmentos del texto oficial, encontrados con búsqueda híbrida.
+      <a href="https://github.com/carlosfuentesdev/rag-rgpd-eval">Código y metodología</a> ·
+      <a href="https://github.com/carlosfuentesdev/rag-rgpd-eval/blob/main/docs/memoria/memoria.pdf">Memoria (PDF)</a></p>
+    <p>Textos legales: RGPD (EUR-Lex, © Unión Europea) y LOPDGDD (texto consolidado del
+      BOE, de carácter informativo). Esta página no usa cookies ni recoge datos.</p>
+  </footer>
+</body>
+</html>

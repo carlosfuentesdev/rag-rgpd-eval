@@ -1,14 +1,50 @@
-# Guía de despliegue de la demo
+# Guía de despliegue de las demos
 
-La demo es un contenedor (`Dockerfile`) que sirve la página y la API en un
-solo proceso. Las protecciones están en ADR-008.
+Hay dos demos:
 
-> Las condiciones de los planes gratuitos cambian. Antes de elegir, comprueba
-> en la web de cada proveedor que el plan sigue siendo gratuito y qué límites
-> tiene. Esta guía no da por buena ninguna condición que no se haya comprobado
-> en el momento de desplegar.
+| Demo | Qué hace | Dónde |
+| --- | --- | --- |
+| **Grabada** (pública, ADR-012) | Enseña las 53 preguntas de la evaluación, con las respuestas sin RAG y con RAG | GitHub Pages: <https://carlosfuentesdev.github.io/rag-rgpd-eval/> |
+| **En vivo** (ADR-008) | Responde a cualquier pregunta con la API de Google | En local |
 
-## 1. Antes de desplegar
+## 1. Demo grabada
+
+Es una web estática: no usa claves, base de datos ni modelos.
+
+1. **Activar Pages una sola vez.** En GitHub, *Settings → Pages → Build and
+   deployment → Source: GitHub Actions*.
+2. **Publicar.** El flujo «Demo grabada» (`.github/workflows/demo.yml`) se lanza
+   al cambiar la demo en `main` y también a mano.
+3. **Verla en local:**
+
+   ```bash
+   python -m rag_rgpd.demo_grabada _site
+   python -m http.server 8766 --bind 127.0.0.1 --directory _site
+   ```
+
+Tras una evaluación nueva, cambia las fechas y los nombres de fichero de
+`CONFIGURACIONES` en `src/rag_rgpd/demo_grabada.py`.
+
+Comprobaciones tras publicar:
+
+- [ ] La página muestra el aviso de respuestas grabadas y el de «no es asesoría
+  jurídica».
+- [ ] La tabla da las mismas cifras que el último informe.
+- [ ] Los enlaces de las citas abren EUR-Lex o el BOE.
+
+## 2. Demo en vivo
+
+> **No la abras al público con las claves gratuitas.** Las condiciones de la API
+> de Gemini exigen los servicios de pago para ofrecer una aplicación a usuarios
+> del Espacio Económico Europeo, Suiza o el Reino Unido, y el acceso gratuito de
+> NVIDIA es solo para desarrollo y pruebas (ADR-012, consultado el 21-12-2026).
+> Las condiciones cambian: vuelve a leerlas antes de desplegar.
+
+Con una clave de pago se puede desplegar como contenedor (`Dockerfile`), que
+sirve la página y la API en un solo proceso. No está preparada para varias
+instancias ni para funciones *serverless*: el límite por IP vive en memoria.
+
+### Antes de desplegar
 
 1. **La base de datos ya está lista** (Neon, ADR-002). Aplica la migración
    de la demo, que crea la tabla `demo_uso`:
@@ -35,7 +71,7 @@ solo proceso. Las protecciones están en ADR-008.
    | Variable | Valor |
    | --- | --- |
    | `DATABASE_URL` | la de Neon (conexión directa, `sslmode=require`) |
-   | `GOOGLE_AI_STUDIO_API_KEY` | clave gratuita de Google AI Studio |
+   | `GOOGLE_AI_STUDIO_API_KEY` | clave de Google AI Studio; de un proyecto con facturación si se abre al público |
    | `NVIDIA_NIM_API_KEY` | opcional: solo si cambias el generador a NIM |
    | `DEMO_CORS_ORIGENES` | vacío si la página y la API van en el mismo dominio (lo normal) |
    | `DEMO_MAX_CONSULTAS_DIA` | tope global diario; por defecto 300, por debajo de la cuota gratuita |
@@ -47,40 +83,14 @@ solo proceso. Las protecciones están en ADR-008.
    indexación diaria también gasta de la cuota de embeddings, así que no
    conviene abrir la demo mientras se esté indexando.
 
-## 2. Opción A: plataforma de contenedores con plan gratuito
-
-Sirve cualquier plataforma que construya el `Dockerfile` desde el
-repositorio y dé HTTPS, por ejemplo un *web service* de Render o un
-*Space* de tipo Docker en Hugging Face. Comprueba antes las condiciones
-actuales de cada una.
-
-1. Conecta el repositorio y elige el `Dockerfile` de la raíz.
-2. Pon las variables del apartado 1.
-3. Puerto: el de la variable `PORT` que inyecte la plataforma. El `CMD` de
-   la imagen ya la usa.
-4. **Proxy:** estas plataformas ponen un proxy delante. Para que el límite
-   por IP sea por visitante y no global, hacen falta dos cosas:
-   - que la documentación de la plataforma confirme que el proxy **añade**
-     la IP real al final de `X-Forwarded-For`;
-   - poner entonces `DEMO_CONFIAR_PROXY=1`.
-
-   Si no está claro, déjalo vacío: el límite será común para todos, que es
-   más restrictivo pero no inseguro.
-5. Los planes gratuitos suelen suspender la instancia sin tráfico. La
-   primera visita tras la pausa tarda más, y Neon también despierta
-   (ADR-002). El README lo avisa.
-
-## 3. Opción B: máquina virtual propia (p. ej. Oracle Cloud Always Free)
-
-Carlos ya usa una VM Ampere A1 de Oracle Cloud Always Free para Motor 4
-(ADR-014 de ese proyecto). La demo puede vivir en ella, junto a Motor 4.
+### Desplegarla en una máquina virtual propia
 
 1. En la VM, con Docker instalado:
 
    ```bash
    git clone <repo> rag-rgpd-eval && cd rag-rgpd-eval
    docker build -t rag-rgpd-demo .
-   # .env.demo con las variables del apartado 1: chmod 600, fuera del repo
+   # .env.demo con las variables de arriba: chmod 600, fuera del repo
    docker run -d --name rag-rgpd-demo --restart unless-stopped \
      --env-file /ruta/segura/.env.demo -e DEMO_CONFIAR_PROXY=1 \
      -p 127.0.0.1:8000:8000 rag-rgpd-demo
@@ -99,12 +109,12 @@ Carlos ya usa una VM Ampere A1 de Oracle Cloud Always Free para Motor 4
 
    Caddy añade la IP del cliente a `X-Forwarded-For`, por eso aquí se pone
    `DEMO_CONFIAR_PROXY=1`.
-3. Abre en el cortafuegos de la VM y en la *security list* de Oracle solo
+3. Abre en el cortafuegos de la VM (y en el del proveedor) solo
    los puertos 80 y 443.
-4. La imagen se construye en la VM, que es ARM: el `python:3.12-slim`
+4. La imagen se construye en la VM. Si es ARM, también vale: el `python:3.12-slim`
    oficial es multiarquitectura. No se construye en el portátil.
 
-## 4. Comprobaciones tras desplegar
+### Comprobaciones tras desplegar
 
 - [ ] `GET /api/salud` devuelve `{"ok": true}`.
 - [ ] La página muestra el aviso de «no es asesoría jurídica» y el panel de
@@ -122,9 +132,5 @@ Carlos ya usa una VM Ampere A1 de Oracle Cloud Always Free para Motor 4
 - [ ] Los logs del contenedor (`docker logs rag-rgpd-demo`) no contienen
   preguntas ni IP.
 
-## 5. Actualizar las métricas del panel
-
-El panel lee la carpeta más reciente de `docs/evaluacion/` incluida en la
-imagen. Tras una evaluación nueva hay que reconstruir y redesplegar: en la
-opción A basta con hacer push a la rama desplegada; en la B, con
-`git pull && docker build`.
+El panel de métricas lee `docs/evaluacion/` incluida en la imagen: tras una
+evaluación nueva hay que reconstruirla y redesplegar.

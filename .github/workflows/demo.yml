@@ -1,0 +1,47 @@
+name: Demo grabada
+
+# Publica en GitHub Pages la web estática con las respuestas de la evaluación
+# (python -m rag_rgpd.demo_grabada, ADR-012). Sin claves, sin base de datos y sin
+# llamadas a ningún modelo. Necesita que Pages esté activado en el repo con
+# origen «GitHub Actions».
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - src/rag_rgpd/demo_grabada.py
+      - src/rag_rgpd/demo_estatica/**
+      - .github/workflows/demo.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: demo
+  cancel-in-progress: true
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install -e .
+      - run: python -m rag_rgpd.demo_grabada _site
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+      - id: pages
+        uses: actions/deploy-pages@v5

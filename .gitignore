@@ -14,3 +14,6 @@ data/raw/
 *.log
 # Vectores de consultas calculados (cuota de embeddings, ADR-005)
 data/cache/
+
+# Demo grabada generada (python -m rag_rgpd.demo_grabada _site)
+_site/

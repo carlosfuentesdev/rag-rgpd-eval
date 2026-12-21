@@ -30,7 +30,7 @@ dev = [
 where = ["src"]
 
 [tool.setuptools.package-data]
-rag_rgpd = ["migraciones/*.sql", "web/estatico/*"]
+rag_rgpd = ["migraciones/*.sql", "web/estatico/*", "demo_estatica/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
