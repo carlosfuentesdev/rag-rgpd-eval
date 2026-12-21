@@ -129,7 +129,7 @@ async function cargarMetricas() {
       tabla.appendChild(f);
     }
     const titulo = document.createElement("p");
-    titulo.textContent = `Última evaluación: ${d.fecha}. Las columnas del juez son provisionales mientras no se mida su sesgo contra una calificación manual.`;
+    titulo.textContent = `Última evaluación: ${d.fecha}. Las columnas del juez las da otro modelo, no una persona: coincidió en el 79,2 % de 24 respuestas con una calificación de referencia hecha por un tercer modelo.`;
     caja.appendChild(titulo);
     caja.appendChild(tabla);
   } catch (_) {
