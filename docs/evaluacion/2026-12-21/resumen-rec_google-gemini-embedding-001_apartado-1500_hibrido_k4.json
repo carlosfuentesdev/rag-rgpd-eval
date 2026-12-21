@@ -1,0 +1,37 @@
+{
+  "fecha": "2026-12-21",
+  "preguntas": 53,
+  "nivel": "recuperacion",
+  "embeddings": "google:gemini-embedding-001",
+  "estrategia": "apartado-1500",
+  "modo": "hibrido",
+  "k": 4,
+  "resumen": {
+    "n": 45,
+    "acierto": 0.7556,
+    "cobertura": 0.7,
+    "mrr": 0.5204,
+    "por_tipo": {
+      "rgpd": {
+        "n": 20,
+        "acierto": 0.65,
+        "cobertura": 0.65
+      },
+      "lopdgdd": {
+        "n": 15,
+        "acierto": 0.8,
+        "cobertura": 0.8
+      },
+      "cruzada": {
+        "n": 6,
+        "acierto": 1.0,
+        "cobertura": 0.6667
+      },
+      "parafrasis": {
+        "n": 4,
+        "acierto": 0.75,
+        "cobertura": 0.625
+      }
+    }
+  }
+}

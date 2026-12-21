@@ -832,3 +832,42 @@ que desarrolla el proyecto, para no retrasar la publicación.
 - Si los secretos del repo no están configurados, el flujo no hace nada. La
   campaña se puede ejecutar igual en local con `python -m rag_rgpd.campana`.
   Es reanudable: no repite lo que ya existe en la carpeta de la fecha.
+
+---
+
+## ADR-010: Configuración final de la demo a partir de la evaluación
+
+**Fecha:** 2026-12-21
+**Estado:** Aceptada. Cambia el modelo de embeddings por defecto de la demo
+(ADR-005) y revisa el supuesto de ADR-006 sobre la recuperación híbrida.
+
+### Contexto
+
+La campaña del 21-12 (ADR-009) midió la recuperación vectorial e híbrida con
+tres variantes de embeddings, y las respuestas con RAG híbrido. Datos en
+`docs/evaluacion/2026-12-21/informe.md`.
+
+### Decisión
+
+1. **La demo usa `gemini-embedding-2@768` con `apartado-1500`**, híbrida y con
+   k = 8. Es la mejor configuración híbrida: acierto@8 de 45/45 y MRR de 0,634.
+   `gemini-embedding-2` a 3.072 dimensiones empata en acierto y cobertura y
+   queda en 0,629 de MRR, una diferencia sin importancia; a 768, los vectores
+   ocupan la cuarta parte.
+2. **La demo sigue siendo híbrida, aunque la búsqueda solo vectorial recupera
+   mejor** (acierto@4 de 45/45 y MRR de 0,956 con la misma configuración). El
+   criterio de la campaña solo comparaba configuraciones híbridas, y las
+   respuestas con recuperación solo vectorial no se han evaluado. No se publica
+   una configuración cuyas respuestas no están medidas.
+
+### Consecuencias
+
+- El supuesto de ADR-006, que la híbrida sería la mejor opción, no se cumple
+  en este corpus. La lista léxica es floja (acierto@8 de 15/45 con
+  `apartado-1500`) y RRF le da el mismo peso que a la vectorial.
+- El acierto@k se mide por unidad, no por apartado. Una comprobación aparte
+  (`docs/evaluacion/2026-12-21/comprobacion-evidencias.json`) buscó las
+  evidencias literales del conjunto de oro en el contexto recuperado: llegan
+  completas en 41 de 45 preguntas con la híbrida y en 44 con la vectorial.
+- Siguiente paso natural: evaluar las respuestas con recuperación solo
+  vectorial y, si mejoran, cambiar el modo de la demo.

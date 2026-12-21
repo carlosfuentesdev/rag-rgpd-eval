@@ -220,7 +220,7 @@ def _app_desde_entorno():
     ajustes = Ajustes.desde_entorno()
     servicio = Servicio(
         os.environ.get("DEMO_GENERADOR", "google:gemini-3.5-flash-lite"),
-        os.environ.get("DEMO_EMBEDDINGS", "google:gemini-embedding-001"),
+        os.environ.get("DEMO_EMBEDDINGS", "google:gemini-embedding-2@768"),
         os.environ.get("DEMO_ESTRATEGIA", "apartado-1500"),
         int(os.environ.get("DEMO_K", "8")),
     )

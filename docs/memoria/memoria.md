@@ -183,42 +183,83 @@ Objetivos:
 
 # Resultados
 
-<!-- RESULTADOS: esta sección se completa con el informe final de la campaña
-del 21-12 (docs/evaluacion/2026-12-21/informe.md). -->
+Evaluación final del 21-12-2026, junto con las medidas del día anterior (línea
+base sin RAG y búsqueda léxica). Informe completo, versionado por fecha, en
+`docs/evaluacion/2026-12-21/informe.md`.
 
-Informe completo, versionado por fecha, en `docs/evaluacion/`.
+**Recuperación** (acierto@k sobre las 45 preguntas con respuesta). Los modelos
+de embeddings se abrevian: `001` es `gemini-embedding-001`, `2` es
+`gemini-embedding-2` (3.072 dimensiones) y `2@768`, el mismo a 768:
 
-**Recuperación léxica** (acierto@k sobre las 45 preguntas con respuesta):
+| Estrategia | Modo | k = 4 | k = 8 | k = 12 | MRR (k = 8) |
+| --- | --- | --- | --- | --- | --- |
+| apartado-1500 | léxica | 20,0 % (9/45) | 33,3 % (15/45) | 44,4 % (20/45) | 0,137 |
+| apartado-1500 | híbrida, 001 | 75,6 % (34/45) | 88,9 % (40/45) | 97,8 % (44/45) | 0,546 |
+| apartado-1500 | híbrida, 2 | 88,9 % (40/45) | 100,0 % (45/45) | 100,0 % (45/45) | 0,629 |
+| apartado-1500 | híbrida, 2@768 | 91,1 % (41/45) | 100,0 % (45/45) | 100,0 % (45/45) | 0,634 |
+| apartado-1500 | vectorial, 001 | 100,0 % (45/45) | 100,0 % (45/45) | 100,0 % (45/45) | 0,933 |
+| apartado-1500 | vectorial, 2 | 100,0 % (45/45) | 100,0 % (45/45) | 100,0 % (45/45) | 0,956 |
+| apartado-1500 | vectorial, 2@768 | 100,0 % (45/45) | 100,0 % (45/45) | 100,0 % (45/45) | 0,956 |
+| articulo-4000 | léxica | 40,0 % (18/45) | 68,9 % (31/45) | 71,1 % (32/45) | 0,326 |
+| articulo-4000 | híbrida, 001 | 82,2 % (37/45) | 93,3 % (42/45) | 97,8 % (44/45) | 0,721 |
+| articulo-4000 | híbrida, 2 | 88,9 % (40/45) | 95,6 % (43/45) | 97,8 % (44/45) | 0,781 |
+| articulo-4000 | híbrida, 2@768 | 88,9 % (40/45) | 93,3 % (42/45) | 100,0 % (45/45) | 0,774 |
+| articulo-4000 | vectorial, 001 | 97,8 % (44/45) | 100,0 % (45/45) | 100,0 % (45/45) | 0,921 |
+| articulo-4000 | vectorial, 2 | 95,6 % (43/45) | 97,8 % (44/45) | 97,8 % (44/45) | 0,851 |
+| articulo-4000 | vectorial, 2@768 | 93,3 % (42/45) | 97,8 % (44/45) | 97,8 % (44/45) | 0,827 |
+| ventana-1000-200 | léxica | 60,0 % (27/45) | 66,7 % (30/45) | 77,8 % (35/45) | 0,384 |
 
-| Estrategia | k = 4 | k = 8 | k = 12 |
-| --- | --- | --- | --- |
-| apartado-1500 | 20,0 % (9/45) | 33,3 % (15/45) | 44,4 % (20/45) |
-| articulo-4000 | 40,0 % (18/45) | 68,9 % (31/45) | 71,1 % (32/45) |
-| ventana-1000-200 | 60,0 % (27/45) | 66,7 % (30/45) | 77,8 % (35/45) |
+`ventana-1000-200` no se ha evaluado con vectores: su índice no estaba
+completo.
 
-**Respuestas** (juez con sesgo medido):
+**Respuestas** (k = 8; las híbridas, con `gemini-embedding-2@768`, la mejor
+configuración híbrida a k = 8). La corrección y la alucinación las da el juez:
 
 | Configuración | Abst. correcta | Abst. indebida | Citas válidas | Correcta | Alucinación | p50 / p95 |
 | --- | --- | --- | --- | --- | --- | --- |
-| flash-lite sin RAG | 8/8 | 2/45 | 95,7 % | 44,4 % | 53,3 % | 0,79 / 2,88 s |
-| flash-lite, RAG léxico (articulo-4000, k = 8) | 8/8 | 13/45 | 100 % | 51,1 % | 0,0 % | 1,93 / 6,09 s |
-| qwen sin RAG | 7/8 | 1/41 | 100 % | 10,0 % | 95,0 % | 9,52 / 29,26 s |
+| flash-lite sin RAG | 8/8 | 2/45 | 95,7 % (3 de 70 inexistentes) | 44,4 % (20/45) | 53,3 % (24/45) | 0,79 / 2,88 s |
+| flash-lite, RAG léxico, articulo-4000 | 8/8 | 13/45 | 100 % (38) | 51,1 % (23/45) | 0,0 % (0/45) | 1,93 / 6,09 s |
+| **flash-lite, RAG híbrido, apartado-1500** | 8/8 | 2/45 | 100 % (62) | **77,8 % (35/45)** | **4,4 % (2/45)** | 1,48 / 4,84 s |
+| flash-lite, RAG híbrido, articulo-4000 | 8/8 | 2/45 | 93,8 % (4 de 64 inexistentes) | 66,7 % (30/45) | 8,9 % (4/45) | 1,21 / 2,98 s |
+| qwen sin RAG (4/53 fallos de API) | 7/8 | 1/41 | 100 % (156) | 10,0 % (4/40) | 95,0 % (38/40) | 9,52 / 29,26 s |
+| qwen, RAG híbrido, apartado-1500 | 8/8 | 0/45 | 100 % (128) | 86,7 % (39/45) | 13,3 % (6/45) | 5,88 / 21,86 s |
 
 # Discusión
 
 - **Sin contexto, los modelos inventan.** Sin RAG, `flash-lite` tiene
   afirmaciones no respaldadas en el 53,3 % de las respuestas y `qwen` en el
-  95 %. Las citas existen casi siempre; lo que falla es que el artículo
+  95,0 %. Las citas existen casi siempre; lo que falla es que el artículo
   citado no dice lo que se le atribuye.
-- **Con RAG léxico, la alucinación cae a 0 %.** A cambio, el modelo se
-  abstiene sin motivo en 13 de 45 preguntas. En 12 de esas 13, la búsqueda
-  no trajo ninguna unidad esperada: el cuello de botella es la recuperación,
-  y el generador hace lo correcto al abstenerse.
-- **El troceado importa más que k.** Con búsqueda léxica, `apartado-1500`
-  llega al 44,4 % con k = 12, menos de lo que `ventana-1000-200` consigue
-  con k = 4 (60,0 %).
+- **El RAG híbrido mejora claramente la línea base.** Con el mismo generador,
+  las respuestas correctas pasan de 20 a 35 de 45, y las que tienen alguna
+  alucinación, de 24 a 2.
+- **Menos abstenciones a cambio de algún error.** El RAG léxico no tuvo
+  alucinaciones, pero se abstuvo sin motivo en 13 de 45 preguntas; en 12 de
+  ellas la búsqueda no trajo ninguna unidad esperada. El híbrido se abstiene
+  sin motivo en 2 y alucina en otras 2.
+- **La búsqueda solo vectorial recupera mejor que la híbrida**, en contra de
+  lo que se supuso al diseñar el sistema (ADR-006). Con `apartado-1500` acierta
+  en las 45 preguntas ya con k = 4, y su MRR es de 0,956 frente a 0,634. La
+  lista léxica es floja en este corpus y, al fusionarla con el mismo peso,
+  desplaza trozos buenos. No se han medido las respuestas con recuperación
+  solo vectorial.
+- **Acertar el artículo no basta.** El acierto@k se mide por artículo, no por
+  apartado. Se comprobó aparte si las evidencias literales del conjunto de oro
+  llegaban al modelo: con la híbrida llegan completas en 41 de 45 preguntas y
+  con la vectorial, en 44. Las 4 que fallan con la híbrida son justo las 2
+  alucinaciones y las 2 abstenciones indebidas de la mejor configuración.
+- **Los trozos pequeños dan mejores respuestas** con `flash-lite`: 35 correctas
+  con `apartado-1500` y 30 con `articulo-4000`, con casi la mitad de tokens de
+  entrada (2.134 frente a 3.944 de media). Son solo 5 preguntas de diferencia.
+- **Un fallo de formato cuenta como alucinación.** Las 4 citas inexistentes de
+  `articulo-4000` salen de una sola respuesta, que citó apartados
+  (`RGPD:art:20-1`) en vez del artículo. La regla se mantiene tal cual.
+- **La comparación entre generadores no es concluyente.** `qwen` tiene más
+  respuestas correctas (39 de 45) y más alucinaciones (6 de 45), pero el juez
+  es el mismo modelo: se juzga a sí mismo.
 - **Las abstenciones correctas son robustas:** el generador principal se
-  abstiene en las 8 preguntas sin respuesta o de inyección, con y sin RAG.
+  abstiene en las 8 preguntas sin respuesta o de inyección en todas las
+  configuraciones.
 
 # Seguridad y demo
 
@@ -250,6 +291,7 @@ La demo (FastAPI y una página estática) se diseñó para exponerse en público
 | 007 | Conjunto de oro verificado, línea base sin RAG, juez con el texto oficial |
 | 008 | Modelo de amenazas de la demo |
 | 009 | Campaña de evaluación en Actions; sesgo del juez medido contra otro modelo |
+| 010 | Configuración final de la demo a partir de la evaluación |
 
 # Limitaciones
 
@@ -257,7 +299,10 @@ La demo (FastAPI y una página estática) se diseñó para exponerse en público
   las diferencias pequeñas entre configuraciones no son concluyentes.
 - Las preguntas las escribió el mismo equipo que construye el sistema: hay
   sesgo de autor.
-- El sesgo del juez se midió contra otro LLM, no contra una persona.
+- El sesgo del juez se midió contra otro LLM, no contra una persona, y solo
+  con respuestas sin RAG y con RAG léxico.
+- El juez es el mismo modelo que el generador alternativo.
+- Las respuestas con recuperación solo vectorial no están medidas.
 - Solo dos normas, en español; sin jurisprudencia ni guías de la AEPD.
 - El texto consolidado del BOE es informativo y no tiene valor jurídico.
 - **No es asesoría jurídica.**
@@ -265,8 +310,11 @@ La demo (FastAPI y una página estática) se diseñó para exponerse en público
 # Trabajo futuro
 
 - Calificación humana de la hoja de sesgo.
-- Reordenación (*reranking*) de los fragmentos recuperados para reducir las
-  abstenciones indebidas.
+- Evaluar las respuestas con recuperación solo vectorial, o con menos peso
+  para la parte léxica, y cambiar la demo si mejoran.
+- Medir la recuperación por apartado, no solo por artículo.
+- Evaluar `ventana-1000-200` con vectores.
+- Reordenación (*reranking*) de los fragmentos recuperados.
 - Más preguntas, en especial cruzadas y paráfrasis.
 - Ampliar el corpus con las guías de la AEPD.
 
