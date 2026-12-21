@@ -6,8 +6,7 @@
 
 **Estado:** terminado. La evaluación final es del 2026-12-21. La demo web
 está lista, pero no desplegada ([guía](docs/despliegue.md)). Sin evaluar:
-`ventana-1000-200` con vectores (su índice se completa por cuota diaria) y
-las respuestas con recuperación solo vectorial.
+`ventana-1000-200` con vectores (su índice se completa por cuota diaria).
 
 ## Problema
 
@@ -89,6 +88,7 @@ respuestas (κ = 0,66) y, si se desvía, es hacia más estricto.
 | flash-lite sin RAG | 8/8 | 2/45 | 95,7 % (3 de 70 inexistentes) | 44,4 % (20/45) | 53,3 % (24/45) | 0,79 / 2,88 s |
 | flash-lite, RAG léxico, articulo-4000 | 8/8 | 13/45 | 100 % (38) | 51,1 % (23/45) | 0,0 % (0/45) | 1,93 / 6,09 s |
 | **flash-lite, RAG híbrido, apartado-1500** | 8/8 | 2/45 | 100 % (62) | **77,8 % (35/45)** | **4,4 % (2/45)** | 1,48 / 4,84 s |
+| flash-lite, RAG vectorial, apartado-1500 | 8/8 | 0/45 | 100 % (66) | 80,0 % (36/45) | 8,9 % (4/45) | 1,57 / 9,65 s |
 | flash-lite, RAG híbrido, articulo-4000 | 8/8 | 2/45 | 93,8 % (4 de 64 inexistentes) | 66,7 % (30/45) | 8,9 % (4/45) | 1,21 / 2,98 s |
 | qwen sin RAG (4/53 fallos de API) | 7/8 | 1/41 | 100 % (156) | 10,0 % (4/40) | 95,0 % (38/40) | 9,52 / 29,26 s |
 | qwen, RAG híbrido, apartado-1500 | 8/8 | 0/45 | 100 % (128) | 86,7 % (39/45) | 13,3 % (6/45) | 5,88 / 21,86 s |
@@ -102,13 +102,20 @@ Lectura:
   abstenerse sin motivo en 13 de 45 preguntas; el híbrido lo hace en 2.
 - **La búsqueda solo vectorial recupera mejor que la híbrida**, en contra de
   lo que suponía ADR-006. La parte léxica, floja en este corpus, desplaza
-  trozos buenos. Las respuestas con recuperación solo vectorial **no están
-  medidas**, así que la demo mantiene la híbrida, que sí lo está (ADR-010).
+  trozos buenos.
+- **Pero recuperar mejor no da respuestas claramente mejores.** Con la
+  vectorial hay una respuesta correcta más (36 frente a 35) y ninguna
+  abstención indebida (0 frente a 2), pero el doble de respuestas con alguna
+  alucinación (4 frente a 2). Son diferencias de una o dos preguntas, no
+  concluyentes, así que la demo mantiene la híbrida (ADR-011).
 - **Acertar el artículo no basta.** Las 2 alucinaciones y las 2 abstenciones
-  indebidas de la mejor configuración son justo las cuatro preguntas en las
+  indebidas de la híbrida con `apartado-1500` son justo las cuatro preguntas en las
   que la evidencia literal no llegó completa al modelo, aunque sí algún trozo
   de un artículo esperado
   ([comprobación](docs/evaluacion/2026-12-21/comprobacion-evidencias.json)).
+  Tampoco basta con que llegue la evidencia: con la vectorial solo faltaba en
+  una de las 4 respuestas con alucinación. En las otras 3, el modelo la tenía
+  delante y añadió de más.
 - **Las 4 citas inexistentes** de `articulo-4000` salen de una sola respuesta,
   que citó apartados (`RGPD:art:20-1`) en un formato no admitido. El artículo
   existe, pero la regla las cuenta como inexistentes y como alucinación.

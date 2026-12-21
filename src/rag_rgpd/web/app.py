@@ -5,7 +5,9 @@
 
 Variables (además de las de .env.example): ``DEMO_CORS_ORIGENES``,
 ``DEMO_MAX_CONSULTAS_DIA``, ``DEMO_POR_MINUTO``, ``DEMO_POR_DIA_IP`` y
-``DEMO_CONFIAR_PROXY``. Ninguna pregunta se registra: los logs solo llevan
+``DEMO_CONFIAR_PROXY``; y la configuración del RAG (ADR-010, ADR-011):
+``DEMO_GENERADOR``, ``DEMO_EMBEDDINGS``, ``DEMO_ESTRATEGIA``, ``DEMO_MODO`` y
+``DEMO_K``. Ninguna pregunta se registra: los logs solo llevan
 el estado, la latencia y si hubo abstención.
 """
 
@@ -172,10 +174,13 @@ def crear_app(servicio, tope: TopeDiario, ajustes: Ajustes, metricas: dict | Non
 # --------------------------------------------------------- arranque real
 
 
-class Servicio:
-    """Asistente con recuperación híbrida y el generador principal (ADR-005)."""
+NOMBRES_MODO = {"vector": "vectorial", "texto": "léxica", "hibrido": "híbrida"}
 
-    def __init__(self, generador: str, embeddings: str, estrategia: str, k: int):
+
+class Servicio:
+    """Asistente con la recuperación y el generador elegidos (ADR-005, ADR-011)."""
+
+    def __init__(self, generador: str, embeddings: str, estrategia: str, k: int, modo: str):
         from rag_rgpd.db import conectar_con_vector
         from rag_rgpd.modelos import crear_embeddings, crear_llm
         from rag_rgpd.recuperacion import Recuperador
@@ -184,10 +189,12 @@ class Servicio:
         self.conn = conectar_con_vector()
         filas = self.conn.execute("SELECT id, url FROM unidades").fetchall()
         self.urls = dict(filas)
-        rec = Recuperador(self.conn, crear_embeddings(embeddings), estrategia, "hibrido", k)
+        rec = Recuperador(self.conn, crear_embeddings(embeddings), estrategia, modo, k)
         rec.reconectar = conectar_con_vector
         self.asistente = Asistente(crear_llm(generador), set(self.urls), rec)
-        self.descripcion = f"{generador}, {embeddings}, {estrategia}, híbrida k={k}"
+        self.descripcion = (
+            f"{generador}, {embeddings}, {estrategia}, búsqueda {NOMBRES_MODO[modo]}, k={k}"
+        )
 
     def responder(self, pregunta: str):
         return self.asistente.responder(pregunta)
@@ -223,6 +230,7 @@ def _app_desde_entorno():
         os.environ.get("DEMO_EMBEDDINGS", "google:gemini-embedding-2@768"),
         os.environ.get("DEMO_ESTRATEGIA", "apartado-1500"),
         int(os.environ.get("DEMO_K", "8")),
+        os.environ.get("DEMO_MODO", "hibrido"),
     )
     tope = TopeDiario(conectar_con_vector, ajustes.max_consultas_dia)
     return crear_app(servicio, tope, ajustes, metricas_ultimas(DIR))

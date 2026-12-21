@@ -54,8 +54,7 @@ repositorio y dé HTTPS, por ejemplo un *web service* de Render o un
 *Space* de tipo Docker en Hugging Face. Comprueba antes las condiciones
 actuales de cada una.
 
-1. Conecta el repositorio (es privado: la plataforma pedirá permiso de
-   lectura) y elige el `Dockerfile` de la raíz.
+1. Conecta el repositorio y elige el `Dockerfile` de la raíz.
 2. Pon las variables del apartado 1.
 3. Puerto: el de la variable `PORT` que inyecte la plataforma. El `CMD` de
    la imagen ya la usa.
