@@ -981,6 +981,12 @@ La primera ejecución semanal de `Verificar fuentes` falló el 21-12-2026 con un
 Por los tiempos, la descarga que no conectaba era la tercera, la del BOE. Desde
 el portátil las tres descargas funcionaban y el texto era idéntico al del corpus.
 
+El fallo es intermitente. Tres ejecuciones más, entre 10 y 20 minutos después,
+conectaron con las dos webs. Las dos fallidas salieron de máquinas de GitHub en
+la región `us-west-2` y las tres correctas, de otras (`eastus`, `eastus2` y
+`westus2`). Puede depender de la red de origen, pero cinco ejecuciones no bastan
+para afirmarlo.
+
 El flujo trataba igual dos cosas distintas: que una web no responda y que el
 texto haya cambiado. Un fallo cada lunes sin cambio real acaba por ignorarse, y
 entonces tampoco se atiende el que importa. Además, al parar en la primera
@@ -1002,6 +1008,7 @@ escribir en `data/`:
 ### Consecuencias
 
 - Un fallo del flujo vuelve a significar que hay algo que revisar.
-- **Un resultado correcto puede llevar un aviso de que falta una norma.** Si el
-  BOE sigue sin responder a GitHub, un cambio en la LOPDGDD no se detecta solo:
-  hay que ejecutar el comando de vez en cuando desde otra red.
+- **Un resultado correcto puede llevar un aviso de que falta una norma.** Un
+  cambio en esa norma no se detecta hasta la siguiente ejecución que conecte.
+  Si el aviso se repite varias semanas, hay que relanzar el flujo o ejecutar el
+  comando desde otra red.
