@@ -910,3 +910,59 @@ legal. El modo se puede cambiar con `DEMO_MODO` (`hibrido`, `vector` o
   recuperación no basta para evitarlas.
 - `evaluacion.yml` deja de estar programado y se lanza solo a mano: la fecha
   de ADR-009 ya pasó y el cron se habría repetido cada año.
+
+---
+
+## ADR-012: Demo pública con respuestas grabadas
+
+**Fecha:** 2026-12-21
+**Estado:** Aceptada. Cambia lo que ADR-008 preveía publicar: la demo en vivo
+queda para uso local.
+
+### Contexto
+
+ADR-008 preparó una demo que responde en vivo con la API de Google. Antes de
+desplegarla se leyeron las condiciones de los proveedores (21-12-2026):
+
+- **Google**, [condiciones de la API de Gemini](https://aistudio.google.com/docs/terms),
+  en vigor desde el 23-03-2026: «You may use only Paid Services when making API
+  Clients available to users in the European Economic Area, Switzerland, or the
+  United Kingdom». No se vio excepción para demos ni para uso no comercial.
+- **NVIDIA**, [preguntas frecuentes de NIM](https://docs.api.nvidia.com/nim/docs/product):
+  el acceso gratuito es para prototipos, investigación, desarrollo y pruebas.
+  Atender a usuarios reales cuenta como producción.
+
+El proyecto tiene como norma el coste cero.
+
+### Opciones
+
+1. **Demo en vivo con facturación de Google.** Admite preguntas libres. Exige un
+   prepago y rompe la norma de coste cero.
+2. **Demo con respuestas grabadas.** Coste cero y sin claves. No admite
+   preguntas nuevas.
+3. **Sin demo.**
+
+### Decisión
+
+**Opción 2.** `python -m rag_rgpd.demo_grabada` genera una web estática con las
+53 preguntas del conjunto de oro y, para cada una:
+
+- la respuesta de `gemini-3.5-flash-lite` sin RAG y con la configuración final
+  (ADR-010, ADR-011), copiadas tal cual de `docs/evaluacion/`;
+- el fragmento oficial, las citas enlazadas y el veredicto del juez.
+
+La página avisa de que son respuestas grabadas y tiene un filtro para ver los
+casos en los que el RAG falla o empeora la respuesta. Se publica en GitHub Pages
+con `demo.yml`.
+
+### Consecuencias
+
+- Desaparecen casi todas las amenazas de ADR-008: no hay claves, base de datos,
+  cuota que agotar, prompt que atacar ni preguntas de visitantes.
+- Quedan la CSP, que va en una etiqueta `meta` porque Pages no permite
+  cabeceras propias, y la inserción de todo el texto con `textContent`. En
+  `meta` no se puede usar `frame-ancestors`. Se acepta: la página no tiene
+  sesiones ni acciones que proteger.
+- Un test comprueba que las cifras de la página son las del informe.
+- La demo no prueba que el sistema responda en vivo. Quien quiera comprobarlo
+  puede ejecutarlo en local con sus propias claves.

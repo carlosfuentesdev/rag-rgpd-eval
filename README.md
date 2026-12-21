@@ -4,8 +4,10 @@
 > respuestas pueden ser incompletas o erróneas; para cualquier uso jurídico,
 > consulta los textos oficiales y a un profesional.
 
-**Estado:** terminado. La evaluación final es del 2026-12-21. La demo web
-está lista, pero no desplegada ([guía](docs/despliegue.md)). Sin evaluar:
+**Estado:** terminado. La evaluación final es del 2026-12-21. La
+[demo pública](https://carlosfuentesdev.github.io/rag-rgpd-eval/) enseña respuestas
+grabadas en la evaluación; la que responde en vivo se usa solo en local
+([por qué](docs/despliegue.md)). Sin evaluar:
 `ventana-1000-200` con vectores (su índice se completa por cuota diaria).
 
 ## Problema
@@ -31,7 +33,10 @@ solo.
    tasa de alucinación, abstención correcta, coste en tokens y latencia
    p50/p95. Todo comparado contra una **línea base sin RAG** (mismo modelo,
    sin contexto) y entre configuraciones.
-4. **Demo web** con las métricas del último informe.
+4. **Demo pública** con respuestas grabadas: las 53 preguntas, sin RAG y con
+   RAG, con sus citas y el veredicto del juez (ADR-012).
+5. **Demo en vivo** (FastAPI) para uso local, con las métricas del último
+   informe.
 
 Las decisiones están en [ADR.md](ADR.md).
 
@@ -252,8 +257,14 @@ python -m rag_rgpd.juez sesgo RUTA_CSV      # sesgo del juez contra la hoja
 python -m rag_rgpd.informe AAAA-MM-DD
 ```
 
-Arrancar la demo en local (las protecciones están en ADR-008; el despliegue,
-en [docs/despliegue.md](docs/despliegue.md)):
+Generar la demo con respuestas grabadas (no usa claves ni base de datos):
+
+```bash
+python -m rag_rgpd.demo_grabada _site
+```
+
+Arrancar la demo en vivo en local (las protecciones están en ADR-008; antes de
+abrirla a otras personas, lee [docs/despliegue.md](docs/despliegue.md)):
 
 ```bash
 pip install -e ".[web]"
@@ -289,5 +300,5 @@ python -m rag_rgpd.calibracion generadores --modelo-embeddings google:gemini-emb
   juzga a sí mismo.
 - El acierto@k se mide por artículo o considerando, no por apartado: puede
   haber acierto sin que llegue el apartado que contiene la respuesta.
-- La demo tiene un tope diario de consultas y límite por IP; el límite por IP
+- La demo en vivo tiene un tope diario de consultas y límite por IP; el límite por IP
   vive en memoria y no se comparte entre instancias (ADR-008).

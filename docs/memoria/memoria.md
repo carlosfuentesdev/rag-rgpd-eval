@@ -33,7 +33,9 @@ El sistema funciona íntegramente con niveles gratuitos:
 - Neon (PostgreSQL con pgvector) para los datos;
 - GitHub Actions para la integración continua y las evaluaciones.
 
-Incluye una demo web con protecciones para exponerla en público.
+La demo pública enseña las respuestas grabadas en la evaluación, sin RAG y con
+RAG: <https://carlosfuentesdev.github.io/rag-rgpd-eval/>. Hay además una demo en vivo para
+uso local.
 
 **Repositorio:** <https://github.com/carlosfuentesdev/rag-rgpd-eval>
 
@@ -289,8 +291,19 @@ completo.
 
 # Seguridad y demo
 
-La demo (FastAPI y una página estática) se diseñó para exponerse en público
-(ADR-008). Protecciones:
+Hay dos demos.
+
+**La pública** es una web estática con las 53 preguntas de la evaluación. Para
+cada una muestra lo que respondió el mismo modelo sin RAG y con RAG, el
+fragmento oficial, las citas enlazadas y el veredicto del juez, también cuando
+falla. No admite preguntas nuevas y no usa claves, base de datos ni cookies.
+
+Se eligió así porque las condiciones de la API de Gemini, consultadas el
+21-12-2026, exigen los servicios de pago para ofrecer una aplicación a usuarios
+del Espacio Económico Europeo, y este proyecto tiene coste cero (ADR-012).
+
+**La que responde en vivo** (FastAPI) se usa en local. Se diseñó para poder
+exponerse en público (ADR-008), con estas protecciones:
 
 - límite por IP: 5 consultas por minuto y 40 al día;
 - tope global diario guardado en Postgres;
@@ -319,6 +332,7 @@ La demo (FastAPI y una página estática) se diseñó para exponerse en público
 | 009 | Campaña de evaluación en Actions; sesgo del juez medido contra otro modelo |
 | 010 | Configuración final de la demo a partir de la evaluación |
 | 011 | La demo sigue siendo híbrida tras medir las respuestas con búsqueda vectorial |
+| 012 | Demo pública con respuestas grabadas |
 
 # Limitaciones
 
